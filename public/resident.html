@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resident Dashboard - HS-ERP</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>🏢 HS-ERP</h2>
+                <p id="userInfo"></p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" data-section="overview" class="active">Dashboard</a></li>
+                <li><a href="#" data-section="invoices">My Invoices</a></li>
+                <li><a href="#" data-section="payments">Payment History</a></li>
+                <li><a href="#" data-section="maintenance">Maintenance</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </nav>
+        
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <h1>Resident Dashboard</h1>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Pending Invoices</h3>
+                        <p class="stat-number" id="pendingInvoices">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Due</h3>
+                        <p class="stat-number" id="totalDue">$0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Open Requests</h3>
+                        <p class="stat-number" id="openRequests">0</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Invoices Section -->
+            <section id="invoices" class="content-section">
+                <h1>My Invoices</h1>
+                <div class="table-container">
+                    <table id="invoicesTable">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Payments Section -->
+            <section id="payments" class="content-section">
+                <h1>Payment History</h1>
+                <div class="table-container">
+                    <table id="paymentsTable">
+                        <thead>
+                            <tr>
+                                <th>Payment #</th>
+                                <th>Invoice #</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Maintenance Section -->
+            <section id="maintenance" class="content-section">
+                <h1>Maintenance Requests</h1>
+                <button class="btn btn-primary" id="newRequestBtn">New Request</button>
+                
+                <div class="table-container">
+                    <table id="maintenanceTable">
+                        <thead>
+                            <tr>
+                                <th>Request #</th>
+                                <th>Issue</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Make Payment</h2>
+            <form id="paymentForm">
+                <input type="hidden" name="invoiceId">
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" name="amount" step="0.01" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select name="method" required>
+                        <option value="cash">Cash</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="check">Check</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Pay Now</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Maintenance Request Modal -->
+    <div id="maintenanceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>New Maintenance Request</h2>
+            <form id="maintenanceForm">
+                <div class="form-group">
+                    <label>Issue Description</label>
+                    <textarea name="issue" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority" required>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/resident.js"></script>
+</body>
+</html>

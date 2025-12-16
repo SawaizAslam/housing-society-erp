@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accountant Dashboard - HS-ERP</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>🏢 HS-ERP</h2>
+                <p id="userInfo"></p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" data-section="overview" class="active">Dashboard</a></li>
+                <li><a href="#" data-section="invoices">Invoices</a></li>
+                <li><a href="#" data-section="payments">Payments</a></li>
+                <li><a href="#" data-section="reports">Reports</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </nav>
+        
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <h1>Accountant Dashboard</h1>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Invoices</h3>
+                        <p class="stat-number" id="totalInvoices">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Collected This Month</h3>
+                        <p class="stat-number" id="collectedAmount">$0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Amount</h3>
+                        <p class="stat-number" id="pendingAmount">$0</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Invoices Section -->
+            <section id="invoices" class="content-section">
+                <h1>Invoice Management</h1>
+                <button class="btn btn-primary" id="generateInvoiceBtn">Generate Invoice</button>
+                
+                <div class="table-container">
+                    <table id="invoicesTable">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Resident</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Payments Section -->
+            <section id="payments" class="content-section">
+                <h1>Payment Records</h1>
+                
+                <div class="table-container">
+                    <table id="paymentsTable">
+                        <thead>
+                            <tr>
+                                <th>Payment #</th>
+                                <th>Invoice #</th>
+                                <th>Resident</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <h1>Financial Reports</h1>
+                <div class="report-buttons">
+                    <button class="btn btn-secondary" id="paymentReportBtn">Payment Report</button>
+                    <button class="btn btn-secondary" id="revenueReportBtn">Revenue Report</button>
+                </div>
+                <div id="reportContent" class="report-content"></div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Invoice Modal -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Generate Invoice</h2>
+            <form id="invoiceForm">
+                <div class="form-group">
+                    <label>Resident</label>
+                    <select name="residentId" required>
+                        <option value="">Select Resident</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" name="amount" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" name="dueDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Generate</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/accountant.js"></script>
+</body>
+</html>

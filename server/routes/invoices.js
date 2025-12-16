@@ -1,0 +1,76 @@
+const express = require('express');
+const router = express.Router();
+const db = require('../config/database');
+const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+
+// Get all invoices
+router.get('/', authMiddleware, async (req, res) => {
+    try {
+        const invoices = await db.query(`
+            SELECT i.*, r.name as resident_name 
+            FROM invoices i 
+            LEFT JOIN residents r ON i.resident_id = r.id 
+            ORDER BY i.id DESC
+        `);
+        res.json(invoices);
+    } catch (error) {
+        console.error('Error fetching invoices:', error);
+        res.status(500).json({ message: 'Failed to fetch invoices' });
+    }
+});
+
+// Get invoices by resident
+router.get('/resident/:residentId', authMiddleware, async (req, res) => {
+    try {
+        const invoices = await db.query(`
+            SELECT i.*, r.name as resident_name 
+            FROM invoices i 
+            LEFT JOIN residents r ON i.resident_id = r.id 
+            WHERE i.resident_id = ? 
+            ORDER BY i.id DESC
+        `, [req.params.residentId]);
+        res.json(invoices);
+    } catch (error) {
+        console.error('Error fetching invoices:', error);
+        res.status(500).json({ message: 'Failed to fetch invoices' });
+    }
+});
+
+// Create invoice
+router.post('/', authMiddleware, roleMiddleware(['admin', 'accountant']), async (req, res) => {
+    try {
+        const { residentId, amount, dueDate, description } = req.body;
+        
+        const result = await db.query(
+            'INSERT INTO invoices (resident_id, amount, due_date, description, status) VALUES (?, ?, ?, ?, ?)',
+            [residentId, amount, dueDate, description || '', 'pending']
+        );
+        
+        res.status(201).json({ 
+            message: 'Invoice created successfully',
+            id: result.insertId 
+        });
+    } catch (error) {
+        console.error('Error creating invoice:', error);
+        res.status(500).json({ message: 'Failed to create invoice' });
+    }
+});
+
+// Update invoice status
+router.put('/:id', authMiddleware, async (req, res) => {
+    try {
+        const { status } = req.body;
+        
+        await db.query(
+            'UPDATE invoices SET status = ?, paid_date = ? WHERE id = ?',
+            [status, status === 'paid' ? new Date() : null, req.params.id]
+        );
+        
+        res.json({ message: 'Invoice updated successfully' });
+    } catch (error) {
+        console.error('Error updating invoice:', error);
+        res.status(500).json({ message: 'Failed to update invoice' });
+    }
+});
+
+module.exports = router;

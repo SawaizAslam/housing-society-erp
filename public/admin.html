@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - HS-ERP</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>🏢 HS-ERP</h2>
+                <p id="userInfo"></p>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" data-section="overview" class="active">Dashboard</a></li>
+                <li><a href="#" data-section="residents">Residents</a></li>
+                <li><a href="#" data-section="billing">Billing</a></li>
+                <li><a href="#" data-section="maintenance">Maintenance</a></li>
+                <li><a href="#" data-section="reports">Reports</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </nav>
+        
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="content-section active">
+                <h1>Admin Dashboard</h1>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Residents</h3>
+                        <p class="stat-number" id="totalResidents">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Payments</h3>
+                        <p class="stat-number" id="pendingPayments">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Open Maintenance</h3>
+                        <p class="stat-number" id="openMaintenance">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Monthly Revenue</h3>
+                        <p class="stat-number" id="monthlyRevenue">$0</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Residents Section -->
+            <section id="residents" class="content-section">
+                <h1>Resident Management</h1>
+                <button class="btn btn-primary" id="addResidentBtn">Add New Resident</button>
+                
+                <div class="table-container">
+                    <table id="residentsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Unit</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Billing Section -->
+            <section id="billing" class="content-section">
+                <h1>Billing Management</h1>
+                <button class="btn btn-primary" id="generateInvoiceBtn">Generate Invoice</button>
+                
+                <div class="table-container">
+                    <table id="invoicesTable">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Resident</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Maintenance Section -->
+            <section id="maintenance" class="content-section">
+                <h1>Maintenance Requests</h1>
+                
+                <div class="table-container">
+                    <table id="maintenanceTable">
+                        <thead>
+                            <tr>
+                                <th>Request #</th>
+                                <th>Resident</th>
+                                <th>Issue</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <h1>Reports</h1>
+                <div class="report-buttons">
+                    <button class="btn btn-secondary" id="paymentReportBtn">Payment Report</button>
+                    <button class="btn btn-secondary" id="maintenanceReportBtn">Maintenance Report</button>
+                </div>
+                <div id="reportContent" class="report-content"></div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Modal for Add/Edit Resident -->
+    <div id="residentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">Add Resident</h2>
+            <form id="residentForm">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Unit Number</label>
+                    <input type="text" name="unit" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="js/admin.js"></script>
+</body>
+</html>

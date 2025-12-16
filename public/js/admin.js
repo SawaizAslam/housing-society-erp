@@ -1,0 +1,264 @@
+const API_URL = 'http://localhost:3000/api';
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user'));
+
+// Check authentication
+if (!token || user.role !== 'admin') {
+    window.location.href = 'index.html';
+}
+
+// Set user info
+document.getElementById('userInfo').textContent = `Welcome, ${user.username}`;
+
+// Logout
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.clear();
+    window.location.href = 'index.html';
+});
+
+// Navigation
+document.querySelectorAll('.nav-menu a[data-section]').forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = e.target.getAttribute('data-section');
+        
+        // Update active nav
+        document.querySelectorAll('.nav-menu a').forEach(a => a.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        // Show section
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(section).classList.add('active');
+        
+        // Load section data
+        loadSectionData(section);
+    });
+});
+
+// Load dashboard stats
+async function loadDashboardStats() {
+    try {
+        const [residents, invoices, maintenance] = await Promise.all([
+            fetch(`${API_URL}/residents`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).then(r => r.json()),
+            fetch(`${API_URL}/invoices`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).then(r => r.json()),
+            fetch(`${API_URL}/maintenance`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).then(r => r.json())
+        ]);
+        
+        document.getElementById('totalResidents').textContent = residents.length;
+        
+        const pending = invoices.filter(inv => inv.status === 'pending');
+        document.getElementById('pendingPayments').textContent = pending.length;
+        
+        const open = maintenance.filter(m => m.status === 'open');
+        document.getElementById('openMaintenance').textContent = open.length;
+        
+        const paidThisMonth = invoices
+            .filter(inv => inv.status === 'paid' && isCurrentMonth(inv.paid_date))
+            .reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
+        document.getElementById('monthlyRevenue').textContent = `$${paidThisMonth.toFixed(2)}`;
+    } catch (error) {
+        console.error('Error loading stats:', error);
+    }
+}
+
+function isCurrentMonth(dateString) {
+    if (!dateString) return false;
+    const date = new Date(dateString);
+    const now = new Date();
+    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+}
+
+// Load section data
+async function loadSectionData(section) {
+    switch (section) {
+        case 'overview':
+            loadDashboardStats();
+            break;
+        case 'residents':
+            loadResidents();
+            break;
+        case 'billing':
+            loadInvoices();
+            break;
+        case 'maintenance':
+            loadMaintenance();
+            break;
+        case 'reports':
+            // Reports loaded on button click
+            break;
+    }
+}
+
+// Load residents
+async function loadResidents() {
+    try {
+        const response = await fetch(`${API_URL}/residents`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const residents = await response.json();
+        
+        const tbody = document.querySelector('#residentsTable tbody');
+        tbody.innerHTML = residents.map(r => `
+            <tr>
+                <td>${r.id}</td>
+                <td>${r.name}</td>
+                <td>${r.unit}</td>
+                <td>${r.email}</td>
+                <td>${r.phone}</td>
+                <td>
+                    <button class="btn btn-secondary" onclick="editResident(${r.id})">Edit</button>
+                    <button class="btn btn-danger" onclick="deleteResident(${r.id})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading residents:', error);
+    }
+}
+
+// Load invoices
+async function loadInvoices() {
+    try {
+        const response = await fetch(`${API_URL}/invoices`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const invoices = await response.json();
+        
+        const tbody = document.querySelector('#invoicesTable tbody');
+        tbody.innerHTML = invoices.map(inv => `
+            <tr>
+                <td>${inv.id}</td>
+                <td>${inv.resident_name}</td>
+                <td>$${parseFloat(inv.amount).toFixed(2)}</td>
+                <td>${new Date(inv.due_date).toLocaleDateString()}</td>
+                <td><span class="status-badge status-${inv.status}">${inv.status}</span></td>
+                <td>
+                    <button class="btn btn-secondary" onclick="viewInvoice(${inv.id})">View</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading invoices:', error);
+    }
+}
+
+// Load maintenance
+async function loadMaintenance() {
+    try {
+        const response = await fetch(`${API_URL}/maintenance`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const requests = await response.json();
+        
+        const tbody = document.querySelector('#maintenanceTable tbody');
+        tbody.innerHTML = requests.map(req => `
+            <tr>
+                <td>${req.id}</td>
+                <td>${req.resident_name}</td>
+                <td>${req.issue}</td>
+                <td>${req.priority}</td>
+                <td><span class="status-badge status-${req.status}">${req.status}</span></td>
+                <td>
+                    ${req.status === 'open' ? 
+                        `<button class="btn btn-success" onclick="closeMaintenance(${req.id})">Close</button>` : 
+                        'Closed'}
+                </td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading maintenance:', error);
+    }
+}
+
+// Close maintenance request
+async function closeMaintenance(id) {
+    if (!confirm('Mark this request as closed?')) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/maintenance/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: 'closed' })
+        });
+        
+        if (response.ok) {
+            alert('Request closed successfully');
+            loadMaintenance();
+        }
+    } catch (error) {
+        console.error('Error closing request:', error);
+        alert('Failed to close request');
+    }
+}
+
+// Modal handling
+const residentModal = document.getElementById('residentModal');
+const modalClose = residentModal.querySelector('.close');
+
+document.getElementById('addResidentBtn').addEventListener('click', () => {
+    document.getElementById('modalTitle').textContent = 'Add Resident';
+    document.getElementById('residentForm').reset();
+    residentModal.classList.add('show');
+});
+
+modalClose.addEventListener('click', () => {
+    residentModal.classList.remove('show');
+});
+
+document.getElementById('residentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+    
+    try {
+        const response = await fetch(`${API_URL}/residents`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+            alert('Resident added successfully');
+            residentModal.classList.remove('show');
+            loadResidents();
+        }
+    } catch (error) {
+        console.error('Error adding resident:', error);
+        alert('Failed to add resident');
+    }
+});
+
+// Delete resident
+async function deleteResident(id) {
+    if (!confirm('Are you sure you want to delete this resident?')) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/residents/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (response.ok) {
+            alert('Resident deleted successfully');
+            loadResidents();
+        }
+    } catch (error) {
+        console.error('Error deleting resident:', error);
+        alert('Failed to delete resident');
+    }
+}
+
+// Load initial data
+loadDashboardStats();
