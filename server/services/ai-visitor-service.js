@@ -1,6 +1,6 @@
 const db = require('../config/database');
 
-// AI-Powered Visitor Management Service
+// Smart Visitor Management Service
 class AIVisitorService {
     constructor() {
         this.anomalyThresholds = {

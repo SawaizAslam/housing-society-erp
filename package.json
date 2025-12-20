@@ -1,7 +1,7 @@
 {
   "name": "housing-society-erp",
   "version": "1.0.0",
-  "description": "Housing Society ERP System",
+  "description": "Comprehensive housing society management system with role-based access control",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",

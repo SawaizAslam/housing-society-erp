@@ -1,6 +1,6 @@
 const db = require('../config/database');
 
-// AI-Powered Analytics Service
+// Smart Analytics Service
 class AIAnalyticsService {
     constructor() {
         this.insightsCache = new Map();
@@ -920,7 +920,7 @@ class AIAnalyticsService {
         recommendations.push({
             priority: 'high',
             category: 'technical',
-            title: 'Implement AI-Powered Visitor Analytics',
+            title: 'Implement Smart Visitor Analytics',
             description: 'Deploy machine learning models for predictive visitor management',
             impact: 'Proactive security and operational optimization',
             effort: 'high',
