@@ -1,6 +1,6 @@
-# 🏢 Housing Society ERP System
+# 🚀 Complete AI-Powered Visitor Management System
 
-A complete Enterprise Resource Planning system for managing housing societies with role-based access control.
+A complete AI-Powered Enterprise Resource Planning system for managing housing societies with advanced visitor management and role-based access control.
 
 ## 📋 Quick Start
 
@@ -108,7 +108,12 @@ housing-society-erp/
 │       ├── invoices.js
 │       ├── payments.js
 │       ├── maintenance.js
-│       └── reports.js
+│       ├── reports.js
+│       ├── visitors.js
+│       ├── ai-visitors.js
+│       ├── export.js
+│       ├── recurring.js
+│       └── user.js
 ├── database/
 │   └── schema.sql             # Database schema
 ├── .env                        # Environment config
@@ -155,13 +160,16 @@ housing-society-erp/
 
 ## 🗄️ Database Schema
 
-The system uses 5 main tables:
+The system uses 8 main tables:
 
 1. **users** - System authentication
 2. **residents** - Resident information
 3. **invoices** - Billing and invoices
 4. **payments** - Payment records
 5. **maintenance_requests** - Maintenance tracking
+6. **visitor_passes** - Visitor pass management
+7. **visitor_logs** - Visitor entry/exit tracking
+8. **visitor_access_areas** - Access control areas
 
 ## 🔒 Security Features
 

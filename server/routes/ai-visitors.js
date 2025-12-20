@@ -1,48 +1,48 @@
 const express = require('express');
 const router = express.Router();
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
-const AIVisitorService = require('../services/ai-visitor-service');
-const AIAnalyticsService = require('../services/ai-analytics-service');
+const VisitorService = require('../services/ai-visitor-service');
+const AnalyticsService = require('../services/ai-analytics-service');
 
-// Initialize AI services
-const aiVisitorService = new AIVisitorService();
-const aiAnalyticsService = new AIAnalyticsService();
+// Initialize services
+const visitorService = new VisitorService();
+const analyticsService = new AnalyticsService();
 
-// Get AI-powered visitor insights
+// Get visitor insights
 router.get('/insights', authMiddleware, async (req, res) => {
     try {
         const { timeRange = '30days' } = req.query;
         
-        const insights = await aiVisitorService.generateInsights(timeRange);
+        const insights = await visitorService.generateInsights(timeRange);
         
         res.json({
             success: true,
             data: insights,
             generatedAt: new Date(),
-            aiCapabilities: {
+            capabilities: {
                 patternRecognition: true,
                 predictiveAnalytics: true,
                 riskAssessment: true,
                 anomalyDetection: true,
-                automatedRecommendations: true
+                recommendations: true
             }
         });
     } catch (error) {
-        console.error('Error generating AI insights:', error);
+        console.error('Error generating insights:', error);
         res.status(500).json({
             success: false,
-            message: 'Failed to generate AI insights',
+            message: 'Failed to generate insights',
             error: error.message
         });
     }
 });
 
-// Get advanced analytics
+// Get analytics
 router.get('/analytics', authMiddleware, roleMiddleware(['admin']), async (req, res) => {
     try {
         const { timeRange = '30days', depth = 'advanced' } = req.query;
         
-        const analytics = await aiAnalyticsService.generateAdvancedAnalytics(timeRange, depth);
+        const analytics = await analyticsService.generateAdvancedAnalytics(timeRange, depth);
         
         res.json({
             success: true,
@@ -51,13 +51,13 @@ router.get('/analytics', authMiddleware, roleMiddleware(['admin']), async (req, 
                 timeRange,
                 depth,
                 generatedAt: new Date(),
-                aiVersion: '1.0',
+                version: '1.0',
                 features: [
-                    'visitor-intelligence',
-                    'behavioral-analysis',
-                    'security-insights',
-                    'predictive-modeling',
-                    'data-driven-recommendations'
+                    'visitor-analysis',
+                    'behavioral-patterns',
+                    'security-analysis',
+                    'predictive-analytics',
+                    'recommendations'
                 ]
             }
         });
@@ -83,7 +83,7 @@ router.get('/predictions/volume', authMiddleware, async (req, res) => {
             });
         }
         
-        const prediction = await aiVisitorService.predictVisitorVolume(date);
+        const prediction = await visitorService.predictVisitorVolume(date);
         
         res.json({
             success: true,
@@ -118,10 +118,10 @@ router.post('/recommendations/approval', authMiddleware, async (req, res) => {
             });
         }
         
-        const recommendation = await aiVisitorService.recommendApproval(visitorData);
+        const recommendation = await visitorService.recommendApproval(visitorData);
         
         // Analyze visitor purpose for additional insights
-        const purposeAnalysis = aiVisitorService.analyzeVisitorPurpose(visitorData.visitPurpose);
+        const purposeAnalysis = visitorService.analyzeVisitorPurpose(visitorData.visitPurpose);
         
         res.json({
             success: true,
@@ -161,7 +161,7 @@ router.get('/anomalies', authMiddleware, roleMiddleware(['admin']), async (req, 
             ORDER BY vp.created_at DESC
         `, [startDate.toISOString()]);
         
-        const anomalies = await aiVisitorService.detectAnomalies(visitors);
+        const anomalies = await visitorService.detectAnomalies(visitors);
         
         res.json({
             success: true,
@@ -241,7 +241,7 @@ router.get('/behavior-analysis/:visitorId?', authMiddleware, async (req, res) =>
         }
         
         // Perform AI behavior analysis
-        const behaviorAnalysis = await aiVisitorService.analyzeVisitorBehavior(visitors);
+        const behaviorAnalysis = await visitorService.analyzeVisitorBehavior(visitors);
         
         res.json({
             success: true,
@@ -276,9 +276,9 @@ router.get('/dashboard', authMiddleware, roleMiddleware(['admin']), async (req, 
         
         // Get comprehensive dashboard data
         const [insights, analytics, predictions] = await Promise.all([
-            aiVisitorService.generateInsights(period),
-            aiAnalyticsService.generateAdvancedAnalytics(period, 'advanced'),
-            aiVisitorService.generatePredictions()
+            visitorService.generateInsights(period),
+            analyticsService.generateAdvancedAnalytics(period, 'advanced'),
+            visitorService.generatePredictions()
         ]);
         
         const dashboard = {
@@ -308,7 +308,7 @@ router.get('/dashboard', authMiddleware, roleMiddleware(['admin']), async (req, 
             data: dashboard,
             metadata: {
                 period,
-                generatedBy: 'AI-Analytics-Engine-v1.0',
+                generatedBy: 'Analytics-Engine-v1.0',
                 confidence: 'high',
                 features: ['real-time-analysis', 'predictive-insights', 'automated-alerts']
             }
@@ -585,8 +585,8 @@ async function generatePredictiveAlerts() {
 
 async function generateAIReport(type, period) {
     const [insights, analytics] = await Promise.all([
-        aiVisitorService.generateInsights(period),
-        aiAnalyticsService.generateAdvancedAnalytics(period, 'deep')
+        visitorService.generateInsights(period),
+        analyticsService.generateAdvancedAnalytics(period, 'deep')
     ]);
     
     return {
