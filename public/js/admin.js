@@ -777,6 +777,178 @@ if (bulkInvoiceForm) {
     });
 }
 
+// Recurring Invoices Modal
+const recurringModal = document.getElementById('recurringModal');
+const recurringClose = document.getElementById('recurringClose');
+const recurringBtn = document.getElementById('recurringBtn');
+const createRecurringModal = document.getElementById('createRecurringModal');
+const createRecurringClose = document.getElementById('createRecurringClose');
+const createRecurringBtn = document.getElementById('createRecurringBtn');
+const generateRecurringBtn = document.getElementById('generateRecurringBtn');
+const recurringForm = document.getElementById('recurringForm');
+
+if (recurringBtn) {
+    recurringBtn.addEventListener('click', async () => {
+        await loadRecurringInvoices();
+        recurringModal.classList.add('show');
+    });
+}
+
+if (recurringClose) {
+    recurringClose.addEventListener('click', () => {
+        recurringModal.classList.remove('show');
+    });
+}
+
+if (createRecurringClose) {
+    createRecurringClose.addEventListener('click', () => {
+        createRecurringModal.classList.remove('show');
+    });
+}
+
+if (createRecurringBtn) {
+    createRecurringBtn.addEventListener('click', async () => {
+        // Load residents for dropdown
+        try {
+            const response = await fetch(`${API_URL}/residents`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const residents = await response.json();
+            
+            const select = document.querySelector('#recurringForm select[name="residentId"]');
+            select.innerHTML = '<option value="">Select Resident</option>' +
+                residents.map(r => `<option value="${r.id}">${r.name} (Unit ${r.unit})</option>`).join('');
+            
+            // Set today's date as default start date
+            document.querySelector('#recurringForm input[name="startDate"]').valueAsDate = new Date();
+            
+            createRecurringModal.classList.add('show');
+        } catch (error) {
+            console.error('Error loading residents:', error);
+            alert('Failed to load residents');
+        }
+    });
+}
+
+if (generateRecurringBtn) {
+    generateRecurringBtn.addEventListener('click', async () => {
+        try {
+            const response = await fetch(`${API_URL}/recurring/generate/now`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const result = await response.json();
+            alert(`Success! ${result.generatedCount} invoices generated.`);
+            loadInvoices();
+            await loadRecurringInvoices();
+        } catch (error) {
+            console.error('Error generating invoices:', error);
+            alert('Failed to generate invoices');
+        }
+    });
+}
+
+async function loadRecurringInvoices() {
+    try {
+        const response = await fetch(`${API_URL}/recurring`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const recurring = await response.json();
+        
+        const list = document.getElementById('recurringList');
+        if (!recurring || recurring.length === 0) {
+            list.innerHTML = '<p style="text-align: center; padding: 20px;">No recurring invoices configured</p>';
+            return;
+        }
+        
+        list.innerHTML = recurring.map(r => `
+            <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; background-color: ${r.is_active ? '#fff' : '#f5f5f5'};">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h4 style="margin: 0 0 10px 0;">${r.resident_name}</h4>
+                        <p style="margin: 5px 0;"><strong>Amount:</strong> $${parseFloat(r.amount).toFixed(2)}</p>
+                        <p style="margin: 5px 0;"><strong>Frequency:</strong> ${r.frequency}</p>
+                        <p style="margin: 5px 0;"><strong>Next Due:</strong> ${r.next_due_date ? new Date(r.next_due_date).toLocaleDateString() : 'Not set'}</p>
+                        <p style="margin: 5px 0;"><strong>Status:</strong> <span style="color: ${r.is_active ? '#28a745' : '#dc3545'};">${r.is_active ? 'Active' : 'Inactive'}</span></p>
+                    </div>
+                    <div>
+                        <button class="btn btn-danger btn-sm" onclick="deactivateRecurring(${r.id})" style="margin-bottom: 5px;">Deactivate</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading recurring invoices:', error);
+        document.getElementById('recurringList').innerHTML = '<p style="color: red;">Error loading recurring invoices</p>';
+    }
+}
+
+async function deactivateRecurring(id) {
+    if (confirm('Are you sure you want to deactivate this recurring invoice template?')) {
+        try {
+            const response = await fetch(`${API_URL}/recurring/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                await loadRecurringInvoices();
+            } else {
+                alert('Failed to deactivate');
+            }
+        } catch (error) {
+            console.error('Error deactivating:', error);
+            alert('Error deactivating recurring invoice');
+        }
+    }
+}
+
+if (recurringForm) {
+    recurringForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(e.target);
+        const data = {
+            residentId: parseInt(formData.get('residentId')),
+            amount: parseFloat(formData.get('amount')),
+            description: formData.get('description'),
+            frequency: formData.get('frequency'),
+            startDate: formData.get('startDate'),
+            endDate: formData.get('endDate') || null,
+            dueDay: parseInt(formData.get('dueDay'))
+        };
+        
+        try {
+            const response = await fetch(`${API_URL}/recurring`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('Recurring invoice template created successfully!');
+                recurringForm.reset();
+                createRecurringModal.classList.remove('show');
+                await loadRecurringInvoices();
+            } else {
+                alert('Error: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error creating recurring invoice:', error);
+            alert('Failed to create recurring invoice template');
+        }
+    });
+}
+
 // Search functionality
 const residentSearch = document.getElementById('residentSearch');
 if (residentSearch) {

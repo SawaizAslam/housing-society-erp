@@ -82,6 +82,7 @@
                 <div class="controls-bar">
                     <button class="btn btn-primary" id="generateInvoiceBtn">Generate Invoice</button>
                     <button class="btn btn-primary" id="bulkInvoiceBtn">Bulk Generate Invoices</button>
+                    <button class="btn btn-info" id="recurringBtn">Manage Recurring</button>
                 </div>
                 
                 <div class="table-container">
@@ -229,6 +230,65 @@
                     <textarea name="description" rows="3" placeholder="Invoice description (optional)..."></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary">Generate Invoices</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Recurring Invoices -->
+    <div id="recurringModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="recurringClose">&times;</span>
+            <h2>Manage Recurring Invoices</h2>
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" id="createRecurringBtn" style="margin-right: 10px;">Create New</button>
+                <button class="btn btn-success" id="generateRecurringBtn">Generate Now</button>
+            </div>
+            <div id="recurringList" style="max-height: 400px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- Modal for Create Recurring Invoice -->
+    <div id="createRecurringModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="createRecurringClose">&times;</span>
+            <h2>Create Recurring Invoice Template</h2>
+            <form id="recurringForm">
+                <div class="form-group">
+                    <label>Resident</label>
+                    <select name="residentId" required>
+                        <option value="">Select Resident</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" name="amount" required step="0.01" min="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" name="description" placeholder="e.g., Monthly Maintenance Fee">
+                </div>
+                <div class="form-group">
+                    <label>Frequency</label>
+                    <select name="frequency" required>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="semi-annual">Semi-Annual</option>
+                        <option value="annual">Annual</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" name="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label>End Date (Optional)</label>
+                    <input type="date" name="endDate">
+                </div>
+                <div class="form-group">
+                    <label>Due Day of Month</label>
+                    <input type="number" name="dueDay" min="1" max="31" value="15">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Template</button>
             </form>
         </div>
     </div>
