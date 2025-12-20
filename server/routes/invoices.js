@@ -85,4 +85,43 @@ router.delete('/:id', authMiddleware, roleMiddleware(['admin']), async (req, res
     }
 });
 
+// Bulk invoice creation
+router.post('/bulk/create', authMiddleware, roleMiddleware(['admin', 'accountant']), async (req, res) => {
+    try {
+        const { amount, dueDate, description, residentIds } = req.body;
+        
+        if (!residentIds || !Array.isArray(residentIds) || residentIds.length === 0) {
+            return res.status(400).json({ message: 'Please select at least one resident' });
+        }
+        
+        if (!amount || amount <= 0) {
+            return res.status(400).json({ message: 'Invalid amount' });
+        }
+        
+        let successCount = 0;
+        const failures = [];
+        
+        for (const residentId of residentIds) {
+            try {
+                await db.query(
+                    'INSERT INTO invoices (resident_id, amount, due_date, description, status) VALUES (?, ?, ?, ?, ?)',
+                    [residentId, amount, dueDate, description || '', 'pending']
+                );
+                successCount++;
+            } catch (error) {
+                failures.push({ residentId, error: error.message });
+            }
+        }
+        
+        res.status(201).json({ 
+            message: `Bulk invoice creation completed. ${successCount} invoices created successfully.`,
+            successCount,
+            failures
+        });
+    } catch (error) {
+        console.error('Error creating bulk invoices:', error);
+        res.status(500).json({ message: 'Failed to create bulk invoices' });
+    }
+});
+
 module.exports = router;

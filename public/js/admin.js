@@ -692,6 +692,91 @@ document.getElementById('maintenanceReportBtn').addEventListener('click', async 
 // Load initial data
 loadDashboardStats();
 
+// Bulk Invoice Modal
+const bulkInvoiceModal = document.getElementById('bulkInvoiceModal');
+const bulkInvoiceClose = document.getElementById('bulkInvoiceClose');
+const bulkInvoiceBtn = document.getElementById('bulkInvoiceBtn');
+const bulkInvoiceForm = document.getElementById('bulkInvoiceForm');
+
+if (bulkInvoiceBtn) {
+    bulkInvoiceBtn.addEventListener('click', async () => {
+        // Load residents for checkboxes
+        try {
+            const response = await fetch(`${API_URL}/residents`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const residents = await response.json();
+            
+            const checkboxesContainer = document.getElementById('residentCheckboxes');
+            checkboxesContainer.innerHTML = residents.map(r => `
+                <label style="display: block; padding: 8px; cursor: pointer;">
+                    <input type="checkbox" name="resident" value="${r.id}" data-name="${r.name}">
+                    ${r.name} (Unit ${r.unit})
+                </label>
+            `).join('');
+            
+            bulkInvoiceModal.classList.add('show');
+        } catch (error) {
+            console.error('Error loading residents:', error);
+            alert('Failed to load residents');
+        }
+    });
+}
+
+if (bulkInvoiceClose) {
+    bulkInvoiceClose.addEventListener('click', () => {
+        bulkInvoiceModal.classList.remove('show');
+    });
+}
+
+if (bulkInvoiceForm) {
+    bulkInvoiceForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Get selected residents
+        const selectedCheckboxes = document.querySelectorAll('#residentCheckboxes input[type="checkbox"]:checked');
+        if (selectedCheckboxes.length === 0) {
+            alert('Please select at least one resident');
+            return;
+        }
+        
+        const residentIds = Array.from(selectedCheckboxes).map(cb => parseInt(cb.value));
+        const formData = new FormData(e.target);
+        
+        const data = {
+            residentIds: residentIds,
+            amount: parseFloat(formData.get('amount')),
+            dueDate: formData.get('dueDate'),
+            description: formData.get('description')
+        };
+        
+        try {
+            const response = await fetch(`${API_URL}/invoices/bulk/create`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert(`Success! ${result.successCount} invoices created.`);
+                bulkInvoiceForm.reset();
+                bulkInvoiceModal.classList.remove('show');
+                loadInvoices(); // Refresh the invoices table
+            } else {
+                alert('Error: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error creating bulk invoices:', error);
+            alert('Failed to create bulk invoices');
+        }
+    });
+}
+
 // Search functionality
 const residentSearch = document.getElementById('residentSearch');
 if (residentSearch) {
