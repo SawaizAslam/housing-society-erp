@@ -60,10 +60,11 @@ router.post('/', authMiddleware, roleMiddleware(['admin', 'accountant']), async 
 router.put('/:id', authMiddleware, async (req, res) => {
     try {
         const { status } = req.body;
+        const paidDate = status === 'paid' ? new Date().toISOString() : null;
         
         await db.query(
             'UPDATE invoices SET status = ?, paid_date = ? WHERE id = ?',
-            [status, status === 'paid' ? new Date() : null, req.params.id]
+            [status, paidDate, req.params.id]
         );
         
         res.json({ message: 'Invoice updated successfully' });
