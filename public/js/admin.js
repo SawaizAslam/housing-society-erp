@@ -295,6 +295,9 @@ async function loadSectionData(section) {
         case 'maintenance':
             loadMaintenance();
             break;
+        case 'visitors':
+            loadVisitors();
+            break;
         case 'reports':
             // Reports loaded on button click
             break;
@@ -1224,3 +1227,458 @@ if (residentSearch) {
         renderResidents(filtered);
     });
 }
+
+// ========================================
+// VISITOR MANAGEMENT FUNCTIONALITY
+// ========================================
+
+let allVisitors = [];
+let currentVisitorId = null;
+
+// Load visitors data
+async function loadVisitors() {
+    try {
+        const response = await fetch(`${API_URL}/visitors`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        allVisitors = await response.json();
+        
+        renderVisitors(allVisitors);
+        updateVisitorStats();
+    } catch (error) {
+        console.error('Error loading visitors:', error);
+    }
+}
+
+// Update visitor statistics
+function updateVisitorStats() {
+    const today = new Date().toISOString().split('T')[0];
+    const thisMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
+    
+    const todayVisitors = allVisitors.filter(v => v.visit_date === today);
+    const pendingApprovals = allVisitors.filter(v => v.status === 'pending');
+    const visitorsInside = allVisitors.filter(v => v.status === 'checked_in');
+    const monthlyVisitors = allVisitors.filter(v => v.visit_date.startsWith(thisMonth));
+    
+    document.getElementById('todayVisitors').textContent = todayVisitors.length;
+    document.getElementById('pendingApprovals').textContent = pendingApprovals.length;
+    document.getElementById('visitorsInside').textContent = visitorsInside.length;
+    document.getElementById('monthlyVisitors').textContent = monthlyVisitors.length;
+}
+
+// Render visitors table
+function renderVisitors(visitors) {
+    const tbody = document.querySelector('#visitorsTable tbody');
+    if (!tbody) return;
+    
+    if (!visitors || visitors.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;">No visitor passes found</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = visitors.map(v => {
+        const statusClass = getVisitorStatusClass(v.status);
+        const statusText = v.status.charAt(0).toUpperCase() + v.status.slice(1).replace('_', ' ');
+        const canApprove = v.status === 'pending';
+        const canCheckIn = v.status === 'approved';
+        const canCheckOut = v.status === 'checked_in';
+        
+        return `
+            <tr>
+                <td>${v.id}</td>
+                <td>${v.visitor_name}</td>
+                <td>${v.resident_name}</td>
+                <td>${v.unit}</td>
+                <td>${v.visit_purpose}</td>
+                <td>${new Date(v.visit_date).toLocaleDateString()} ${v.visit_time}</td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>
+                    <button class="btn btn-secondary btn-sm" onclick="viewVisitorDetails(${v.id})">View</button>
+                    ${canApprove ? `<button class="btn btn-success btn-sm" onclick="approveVisitor(${v.id})">Approve</button>` : ''}
+                    ${canApprove ? `<button class="btn btn-danger btn-sm" onclick="rejectVisitor(${v.id})">Reject</button>` : ''}
+                    ${canCheckIn ? `<button class="btn btn-primary btn-sm" onclick="checkInVisitor(${v.id})">Check In</button>` : ''}
+                    ${canCheckOut ? `<button class="btn btn-warning btn-sm" onclick="checkOutVisitor(${v.id})">Check Out</button>` : ''}
+                    <button class="btn btn-info btn-sm" onclick="viewVisitorLogs(${v.id})">Logs</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// Get CSS class for visitor status
+function getVisitorStatusClass(status) {
+    const statusClasses = {
+        'pending': 'status-pending',
+        'approved': 'status-approved',
+        'checked_in': 'status-checked-in',
+        'checked_out': 'status-checked-out',
+        'rejected': 'status-rejected',
+        'expired': 'status-expired'
+    };
+    return statusClasses[status] || 'status-unknown';
+}
+
+// View visitor details
+async function viewVisitorDetails(id) {
+    try {
+        const response = await fetch(`${API_URL}/visitors/${id}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const visitor = await response.json();
+        
+        currentVisitorId = id;
+        
+        const detailsContent = document.getElementById('visitorDetailsContent');
+        detailsContent.innerHTML = `
+            <div class="visitor-details-grid">
+                <div class="detail-group">
+                    <h4>Visitor Information</h4>
+                    <p><strong>Name:</strong> ${visitor.visitor_name}</p>
+                    <p><strong>Phone:</strong> ${visitor.visitor_phone || 'Not provided'}</p>
+                    <p><strong>ID Type:</strong> ${visitor.visitor_id_type.toUpperCase()}</p>
+                    <p><strong>ID Number:</strong> ${visitor.visitor_id_number}</p>
+                </div>
+                
+                <div class="detail-group">
+                    <h4>Visit Details</h4>
+                    <p><strong>Purpose:</strong> ${visitor.visit_purpose}</p>
+                    <p><strong>Date:</strong> ${new Date(visitor.visit_date).toLocaleDateString()}</p>
+                    <p><strong>Time:</strong> ${visitor.visit_time}</p>
+                    <p><strong>Expected Duration:</strong> ${visitor.expected_duration} minutes</p>
+                </div>
+                
+                <div class="detail-group">
+                    <h4>Resident Information</h4>
+                    <p><strong>Name:</strong> ${visitor.resident_name}</p>
+                    <p><strong>Unit:</strong> ${visitor.unit}</p>
+                    <p><strong>Email:</strong> ${visitor.resident_email}</p>
+                </div>
+                
+                <div class="detail-group">
+                    <h4>Status Information</h4>
+                    <p><strong>Current Status:</strong> <span class="status-badge ${getVisitorStatusClass(visitor.status)}">${visitor.status.replace('_', ' ').toUpperCase()}</span></p>
+                    <p><strong>Created:</strong> ${new Date(visitor.created_at).toLocaleDateString()}</p>
+                    <p><strong>Updated:</strong> ${new Date(visitor.updated_at).toLocaleDateString()}</p>
+                    ${visitor.approved_by ? `<p><strong>Approved By:</strong> ${visitor.approved_by_name}</p>` : ''}
+                    ${visitor.approved_at ? `<p><strong>Approved At:</strong> ${new Date(visitor.approved_at).toLocaleDateString()}</p>` : ''}
+                </div>
+            </div>
+        `;
+        
+        // Show/hide action buttons based on status
+        updateVisitorActionButtons(visitor.status);
+        
+        document.getElementById('visitorDetailsModal').classList.add('show');
+    } catch (error) {
+        console.error('Error loading visitor details:', error);
+        alert('Failed to load visitor details');
+    }
+}
+
+// Update visitor action buttons visibility
+function updateVisitorActionButtons(status) {
+    const approveBtn = document.getElementById('approveVisitorBtn');
+    const rejectBtn = document.getElementById('rejectVisitorBtn');
+    const checkInBtn = document.getElementById('checkInVisitorBtn');
+    const checkOutBtn = document.getElementById('checkOutVisitorBtn');
+    
+    // Hide all buttons first
+    [approveBtn, rejectBtn, checkInBtn, checkOutBtn].forEach(btn => {
+        if (btn) btn.style.display = 'none';
+    });
+    
+    // Show appropriate buttons based on status
+    switch (status) {
+        case 'pending':
+            if (approveBtn) approveBtn.style.display = 'inline-block';
+            if (rejectBtn) rejectBtn.style.display = 'inline-block';
+            break;
+        case 'approved':
+            if (checkInBtn) checkInBtn.style.display = 'inline-block';
+            break;
+        case 'checked_in':
+            if (checkOutBtn) checkOutBtn.style.display = 'inline-block';
+            break;
+    }
+}
+
+// Approve visitor
+async function approveVisitor(id) {
+    if (!confirm('Are you sure you want to approve this visitor pass?')) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/visitors/${id}/status`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: 'approved', strategy: 'auto' })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('Visitor pass approved successfully');
+            loadVisitors();
+            document.getElementById('visitorDetailsModal').classList.remove('show');
+        } else {
+            alert('Failed to approve visitor: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error approving visitor:', error);
+        alert('Failed to approve visitor');
+    }
+}
+
+// Reject visitor
+async function rejectVisitor(id) {
+    if (!confirm('Are you sure you want to reject this visitor pass?')) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/visitors/${id}/status`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: 'rejected', strategy: 'manual' })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('Visitor pass rejected');
+            loadVisitors();
+            document.getElementById('visitorDetailsModal').classList.remove('show');
+        } else {
+            alert('Failed to reject visitor: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error rejecting visitor:', error);
+        alert('Failed to reject visitor');
+    }
+}
+
+// Check in visitor
+async function checkInVisitor(id) {
+    const notes = prompt('Enter any notes for check-in (optional):') || '';
+    
+    try {
+        const response = await fetch(`${API_URL}/visitors/${id}/log-entry`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ action: 'entry', notes })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('Visitor checked in successfully');
+            loadVisitors();
+            document.getElementById('visitorDetailsModal').classList.remove('show');
+        } else {
+            alert('Failed to check in visitor: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error checking in visitor:', error);
+        alert('Failed to check in visitor');
+    }
+}
+
+// Check out visitor
+async function checkOutVisitor(id) {
+    const notes = prompt('Enter any notes for check-out (optional):') || '';
+    
+    try {
+        const response = await fetch(`${API_URL}/visitors/${id}/log-entry`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ action: 'exit', notes })
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+            alert('Visitor checked out successfully');
+            loadVisitors();
+            document.getElementById('visitorDetailsModal').classList.remove('show');
+        } else {
+            alert('Failed to check out visitor: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error checking out visitor:', error);
+        alert('Failed to check out visitor');
+    }
+}
+
+// View visitor logs
+async function viewVisitorLogs(id) {
+    try {
+        const response = await fetch(`${API_URL}/visitors/logs/all?passId=${id}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const logs = await response.json();
+        
+        const tbody = document.querySelector('#visitorLogsTable tbody');
+        if (!tbody) return;
+        
+        if (!logs || logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">No logs found for this visitor</td></tr>';
+        } else {
+            tbody.innerHTML = logs.map(log => {
+                const duration = log.exit_time ? 
+                    Math.round((new Date(log.exit_time) - new Date(log.entry_time)) / (1000 * 60)) + ' min' : 
+                    'Still inside';
+                
+                return `
+                    <tr>
+                        <td>${new Date(log.entry_time).toLocaleString()}</td>
+                        <td>${log.exit_time ? new Date(log.exit_time).toLocaleString() : 'Still inside'}</td>
+                        <td>${duration}</td>
+                        <td>${log.entry_by_name || 'N/A'}</td>
+                        <td>${log.exit_by_name || 'N/A'}</td>
+                        <td>${log.entry_notes || log.exit_notes || '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        document.getElementById('visitorLogsModal').classList.add('show');
+    } catch (error) {
+        console.error('Error loading visitor logs:', error);
+        alert('Failed to load visitor logs');
+    }
+}
+
+// Export visitors data
+async function exportVisitorsData() {
+    try {
+        const response = await fetch(`${API_URL}/export/visitors/json`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        
+        // Create and download JSON file
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `visitors_export_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        alert('Visitor data exported successfully');
+    } catch (error) {
+        console.error('Error exporting visitors:', error);
+        alert('Failed to export visitor data');
+    }
+}
+
+// Visitor search and filter functionality
+const visitorSearch = document.getElementById('visitorSearch');
+const visitorStatusFilter = document.getElementById('visitorStatusFilter');
+
+if (visitorSearch) {
+    visitorSearch.addEventListener('input', filterVisitors);
+}
+
+if (visitorStatusFilter) {
+    visitorStatusFilter.addEventListener('change', filterVisitors);
+}
+
+function filterVisitors() {
+    const searchTerm = visitorSearch ? visitorSearch.value.toLowerCase() : '';
+    const statusFilter = visitorStatusFilter ? visitorStatusFilter.value : '';
+    
+    let filtered = allVisitors;
+    
+    // Apply search filter
+    if (searchTerm) {
+        filtered = filtered.filter(v => 
+            v.visitor_name.toLowerCase().includes(searchTerm) ||
+            v.resident_name.toLowerCase().includes(searchTerm) ||
+            v.unit.toLowerCase().includes(searchTerm) ||
+            v.visit_purpose.toLowerCase().includes(searchTerm)
+        );
+    }
+    
+    // Apply status filter
+    if (statusFilter) {
+        filtered = filtered.filter(v => v.status === statusFilter);
+    }
+    
+    renderVisitors(filtered);
+}
+
+// Visitor modal event listeners
+const visitorDetailsModal = document.getElementById('visitorDetailsModal');
+const visitorDetailsClose = document.getElementById('visitorDetailsClose');
+const visitorLogsModal = document.getElementById('visitorLogsModal');
+const visitorLogsClose = document.getElementById('visitorLogsClose');
+const exportVisitorsBtn = document.getElementById('exportVisitorsBtn');
+
+if (visitorDetailsClose) {
+    visitorDetailsClose.addEventListener('click', () => {
+        visitorDetailsModal.classList.remove('show');
+    });
+}
+
+if (visitorLogsClose) {
+    visitorLogsClose.addEventListener('click', () => {
+        visitorLogsModal.classList.remove('show');
+    });
+}
+
+if (exportVisitorsBtn) {
+    exportVisitorsBtn.addEventListener('click', exportVisitorsData);
+}
+
+// Visitor action button event listeners
+const approveVisitorBtn = document.getElementById('approveVisitorBtn');
+const rejectVisitorBtn = document.getElementById('rejectVisitorBtn');
+const checkInVisitorBtn = document.getElementById('checkInVisitorBtn');
+const checkOutVisitorBtn = document.getElementById('checkOutVisitorBtn');
+
+if (approveVisitorBtn) {
+    approveVisitorBtn.addEventListener('click', () => {
+        if (currentVisitorId) approveVisitor(currentVisitorId);
+    });
+}
+
+if (rejectVisitorBtn) {
+    rejectVisitorBtn.addEventListener('click', () => {
+        if (currentVisitorId) rejectVisitor(currentVisitorId);
+    });
+}
+
+if (checkInVisitorBtn) {
+    checkInVisitorBtn.addEventListener('click', () => {
+        if (currentVisitorId) checkInVisitor(currentVisitorId);
+    });
+}
+
+if (checkOutVisitorBtn) {
+    checkOutVisitorBtn.addEventListener('click', () => {
+        if (currentVisitorId) checkOutVisitor(currentVisitorId);
+    });
+}
+
+// Close modals when clicking outside
+[visitorDetailsModal, visitorLogsModal].forEach(modal => {
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+    }
+});
