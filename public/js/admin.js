@@ -1896,4 +1896,3 @@ function displayFormErrors(errors) {
         });
     }
 });
-        console.log();
