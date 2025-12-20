@@ -2,6 +2,9 @@ const API_URL = 'http://localhost:3000/api';
 let token = localStorage.getItem('token');
 let user = JSON.parse(localStorage.getItem('user'));
 
+// Chart instances (to destroy and recreate)
+let charts = {};
+
 // Check authentication
 if (!token || user.role !== 'admin') {
     window.location.href = 'index.html';
@@ -34,6 +37,191 @@ document.querySelectorAll('.nav-menu a[data-section]').forEach(link => {
         loadSectionData(section);
     });
 });
+
+// Chart rendering functions
+function renderPaymentStatusChart(invoices) {
+    const pending = invoices.filter(i => i.status === 'pending').length;
+    const paid = invoices.filter(i => i.status === 'paid').length;
+    const overdue = invoices.filter(i => i.status === 'overdue').length;
+    
+    const ctx = document.getElementById('paymentStatusChart');
+    if (!ctx) return;
+    
+    if (charts.paymentStatus) {
+        charts.paymentStatus.destroy();
+    }
+    
+    charts.paymentStatus = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Paid', 'Overdue'],
+            datasets: [{
+                data: [pending, paid, overdue],
+                backgroundColor: ['#ffc107', '#28a745', '#dc3545'],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function renderMaintenancePriorityChart(maintenance) {
+    const high = maintenance.filter(m => m.priority === 'high').length;
+    const medium = maintenance.filter(m => m.priority === 'medium').length;
+    const low = maintenance.filter(m => m.priority === 'low').length;
+    
+    const ctx = document.getElementById('maintenancePriorityChart');
+    if (!ctx) return;
+    
+    if (charts.maintenancePriority) {
+        charts.maintenancePriority.destroy();
+    }
+    
+    charts.maintenancePriority = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['High', 'Medium', 'Low'],
+            datasets: [{
+                data: [high, medium, low],
+                backgroundColor: ['#dc3545', '#ffc107', '#28a745'],
+                borderColor: '#fff',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function renderRevenueChart(invoices) {
+    // Get last 6 months data
+    const months = [];
+    const revenues = [];
+    
+    for (let i = 5; i >= 0; i--) {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        const monthYear = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+        months.push(monthYear);
+        
+        const monthInvoices = invoices.filter(inv => {
+            if (!inv.paid_date) return false;
+            const invDate = new Date(inv.paid_date);
+            return invDate.getMonth() === date.getMonth() && invDate.getFullYear() === date.getFullYear() && inv.status === 'paid';
+        });
+        
+        const revenue = monthInvoices.reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
+        revenues.push(revenue);
+    }
+    
+    const ctx = document.getElementById('revenueChart');
+    if (!ctx) return;
+    
+    if (charts.revenue) {
+        charts.revenue.destroy();
+    }
+    
+    charts.revenue = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Revenue',
+                data: revenues,
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                borderWidth: 2,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#007bff',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toFixed(0);
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderMaintenanceStatusChart(maintenance) {
+    const open = maintenance.filter(m => m.status === 'open').length;
+    const closed = maintenance.filter(m => m.status === 'closed').length;
+    
+    const ctx = document.getElementById('maintenanceStatusChart');
+    if (!ctx) return;
+    
+    if (charts.maintenanceStatus) {
+        charts.maintenanceStatus.destroy();
+    }
+    
+    charts.maintenanceStatus = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Open', 'Closed'],
+            datasets: [{
+                label: 'Maintenance Requests',
+                data: [open, closed],
+                backgroundColor: ['#dc3545', '#28a745'],
+                borderColor: ['#c82333', '#20c997'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            indexAxis: 'y',
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
 
 // Load dashboard stats
 async function loadDashboardStats() {
@@ -74,6 +262,12 @@ async function loadDashboardStats() {
         const collectionRate = totalDue > 0 ? ((invoices.filter(i => i.status === 'paid').length / invoices.length) * 100).toFixed(0) : 0;
         document.getElementById('monthlyRevenue').textContent = `$${paidThisMonth.toFixed(2)}`;
         document.getElementById('collectionRate').textContent = `${collectionRate}% collected`;
+        
+        // Load charts
+        renderPaymentStatusChart(invoices);
+        renderMaintenancePriorityChart(maintenance);
+        renderRevenueChart(invoices);
+        renderMaintenanceStatusChart(maintenance);
     } catch (error) {
         console.error('Error loading stats:', error);
     }

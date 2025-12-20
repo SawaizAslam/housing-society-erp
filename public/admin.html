@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - HS-ERP</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
     <div class="dashboard">
@@ -48,6 +49,26 @@
                         <h3>Monthly Revenue</h3>
                         <p class="stat-number" id="monthlyRevenue">$0</p>
                         <p class="stat-subtitle" id="collectionRate">0% collected</p>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 4px;">
+                        <h3>Payment Status Distribution</h3>
+                        <canvas id="paymentStatusChart" height="80"></canvas>
+                    </div>
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 4px;">
+                        <h3>Maintenance Priority Breakdown</h3>
+                        <canvas id="maintenancePriorityChart" height="80"></canvas>
+                    </div>
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 4px; grid-column: 1 / -1;">
+                        <h3>Revenue Trend (Last 6 Months)</h3>
+                        <canvas id="revenueChart" height="100"></canvas>
+                    </div>
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 4px; grid-column: 1 / -1;">
+                        <h3>Maintenance Status Overview</h3>
+                        <canvas id="maintenanceStatusChart" height="100"></canvas>
                     </div>
                 </div>
             </section>
