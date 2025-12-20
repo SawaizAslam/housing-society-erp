@@ -359,8 +359,14 @@ const confirmModal = document.getElementById('confirmModal');
 const confirmYesBtn = document.getElementById('confirmYesBtn');
 const confirmNoBtn = document.getElementById('confirmNoBtn');
 
+// Confirmation modal state
+let pendingDeleteType = null; // 'resident' or 'invoice'
+let pendingDeleteId = null;
+
 function deleteResident(id) {
     pendingDeleteId = id;
+    pendingDeleteType = 'resident';
+    document.getElementById('confirmMessage').textContent = 'Are you sure you want to delete this resident?';
     confirmModal.classList.add('show');
 }
 
@@ -368,28 +374,47 @@ confirmYesBtn.addEventListener('click', async () => {
     if (pendingDeleteId === null) return;
     
     try {
-        const response = await fetch(`${API_URL}/residents/${pendingDeleteId}`, {
-            method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        
-        if (response.ok) {
-            alert('Resident deleted successfully');
-            confirmModal.classList.remove('show');
-            pendingDeleteId = null;
-            loadResidents();
-        } else {
-            alert('Failed to delete resident');
+        if (pendingDeleteType === 'resident') {
+            const response = await fetch(`${API_URL}/residents/${pendingDeleteId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                alert('Resident deleted successfully');
+                confirmModal.classList.remove('show');
+                pendingDeleteId = null;
+                pendingDeleteType = null;
+                loadResidents();
+            } else {
+                alert('Failed to delete resident');
+            }
+        } else if (pendingDeleteType === 'invoice') {
+            const response = await fetch(`${API_URL}/invoices/${pendingDeleteId}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                alert('Invoice deleted successfully');
+                confirmModal.classList.remove('show');
+                pendingDeleteId = null;
+                pendingDeleteType = null;
+                loadInvoices();
+            } else {
+                alert('Failed to delete invoice');
+            }
         }
     } catch (error) {
-        console.error('Error deleting resident:', error);
-        alert('Failed to delete resident');
+        console.error('Error deleting item:', error);
+        alert('Failed to delete item');
     }
 });
 
 confirmNoBtn.addEventListener('click', () => {
     confirmModal.classList.remove('show');
     pendingDeleteId = null;
+    pendingDeleteType = null;
 });
 
 // Invoice management functions
@@ -416,29 +441,11 @@ async function updateInvoiceStatus(id, currentStatus) {
     }
 }
 
-async function deleteInvoice(id) {
+function deleteInvoice(id) {
     pendingDeleteId = id;
+    pendingDeleteType = 'invoice';
     document.getElementById('confirmMessage').textContent = 'Are you sure you want to delete this invoice?';
     confirmModal.classList.add('show');
-    
-    // Temporarily replace confirm button to handle invoice delete
-    confirmYesBtn.onclick = async () => {
-        try {
-            const response = await fetch(`${API_URL}/invoices/${id}`, {
-                method: 'DELETE',
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            
-            if (response.ok) {
-                alert('Invoice deleted successfully');
-                confirmModal.classList.remove('show');
-                loadInvoices();
-            }
-        } catch (error) {
-            console.error('Error deleting invoice:', error);
-            alert('Failed to delete invoice');
-        }
-    };
 }
 
 // Load initial data
