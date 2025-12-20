@@ -19,6 +19,7 @@
                 <li><a href="#" data-section="residents">Residents</a></li>
                 <li><a href="#" data-section="billing">Billing</a></li>
                 <li><a href="#" data-section="maintenance">Maintenance</a></li>
+                <li><a href="#" data-section="visitors">Visitors</a></li>
                 <li><a href="#" data-section="reports">Reports</a></li>
                 <li><a href="#" data-section="settings">Settings</a></li>
                 <li><a href="#" id="logoutBtn">Logout</a></li>
@@ -137,6 +138,64 @@
                                 <th>Resident</th>
                                 <th>Issue</th>
                                 <th>Priority</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Visitors Section -->
+            <section id="visitors" class="content-section">
+                <h1>Visitor Management</h1>
+                <div class="controls-bar">
+                    <input type="text" id="visitorSearch" placeholder="Search by visitor name or resident..." class="search-input">
+                    <select id="visitorStatusFilter" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="checked_in">Checked In</option>
+                        <option value="checked_out">Checked Out</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                    <button class="btn btn-success" id="exportVisitorsBtn">Export</button>
+                </div>
+                
+                <div class="stats-grid" style="margin-bottom: 20px;">
+                    <div class="stat-card">
+                        <h3>Today's Visitors</h3>
+                        <p class="stat-number" id="todayVisitors">0</p>
+                        <p class="stat-subtitle">Expected today</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending Approvals</h3>
+                        <p class="stat-number" id="pendingApprovals">0</p>
+                        <p class="stat-subtitle">Require action</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Currently Inside</h3>
+                        <p class="stat-number" id="visitorsInside">0</p>
+                        <p class="stat-subtitle">Active visitors</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total This Month</h3>
+                        <p class="stat-number" id="monthlyVisitors">0</p>
+                        <p class="stat-subtitle">Month to date</p>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="visitorsTable">
+                        <thead>
+                            <tr>
+                                <th>Pass ID</th>
+                                <th>Visitor Name</th>
+                                <th>Resident</th>
+                                <th>Unit</th>
+                                <th>Purpose</th>
+                                <th>Date & Time</th>
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
@@ -347,6 +406,48 @@
                 </div>
                 <button type="submit" class="btn btn-primary">Create Template</button>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal for Visitor Details -->
+    <div id="visitorDetailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="visitorDetailsClose">&times;</span>
+            <h2>Visitor Pass Details</h2>
+            <div id="visitorDetailsContent">
+                <!-- Visitor details will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button id="approveVisitorBtn" class="btn btn-success">Approve</button>
+                <button id="rejectVisitorBtn" class="btn btn-danger">Reject</button>
+                <button id="checkInVisitorBtn" class="btn btn-primary">Check In</button>
+                <button id="checkOutVisitorBtn" class="btn btn-warning">Check Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Visitor Logs -->
+    <div id="visitorLogsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="visitorLogsClose">&times;</span>
+            <h2>Visitor Entry/Exit Logs</h2>
+            <div id="visitorLogsContent">
+                <div class="table-container">
+                    <table id="visitorLogsTable">
+                        <thead>
+                            <tr>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
+                                <th>Duration</th>
+                                <th>Entry By</th>
+                                <th>Exit By</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
     
