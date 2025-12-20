@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+const { sendEmail } = require('../config/email');
 
 // Get all maintenance requests
 router.get('/', authMiddleware, async (req, res) => {
@@ -45,6 +46,13 @@ router.post('/', authMiddleware, async (req, res) => {
             'INSERT INTO maintenance_requests (resident_id, issue, priority, status) VALUES (?, ?, ?, ?)',
             [residentId, issue, priority, 'open']
         );
+        
+        // Get resident info for email
+        const resident = await db.query('SELECT * FROM residents WHERE id = ?', [residentId]);
+        if (resident && resident[0] && resident[0].email) {
+            const request = { id: result.insertId, issue, priority };
+            sendEmail(resident[0].email, 'maintenanceCreated', [resident[0], request]);
+        }
         
         res.status(201).json({ 
             message: 'Maintenance request created successfully',

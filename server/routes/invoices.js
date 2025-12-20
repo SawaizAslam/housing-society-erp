@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/database');
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
+const { sendEmail } = require('../config/email');
 
 // Get all invoices
 router.get('/', authMiddleware, async (req, res) => {
@@ -46,6 +47,13 @@ router.post('/', authMiddleware, roleMiddleware(['admin', 'accountant']), async 
             [residentId, amount, dueDate, description || '', 'pending']
         );
         
+        // Get resident info for email
+        const resident = await db.query('SELECT * FROM residents WHERE id = ?', [residentId]);
+        if (resident && resident[0] && resident[0].email) {
+            const invoice = { id: result.insertId, amount, due_date: dueDate, description };
+            sendEmail(resident[0].email, 'invoiceCreated', [resident[0], invoice]);
+        }
+        
         res.status(201).json({ 
             message: 'Invoice created successfully',
             id: result.insertId 
@@ -66,6 +74,23 @@ router.put('/:id', authMiddleware, async (req, res) => {
             'UPDATE invoices SET status = ?, paid_date = ? WHERE id = ?',
             [status, paidDate, req.params.id]
         );
+        
+        // Send payment confirmation email if status changed to paid
+        if (status === 'paid') {
+            const invoice = await db.query(
+                'SELECT i.*, r.email, r.name FROM invoices i LEFT JOIN residents r ON i.resident_id = r.id WHERE i.id = ?',
+                [req.params.id]
+            );
+            
+            if (invoice && invoice[0] && invoice[0].email) {
+                const payment = { 
+                    amount: invoice[0].amount, 
+                    invoice_id: req.params.id,
+                    payment_method: 'Online'
+                };
+                sendEmail(invoice[0].email, 'paymentConfirmation', [invoice[0], payment]);
+            }
+        }
         
         res.json({ message: 'Invoice updated successfully' });
     } catch (error) {
