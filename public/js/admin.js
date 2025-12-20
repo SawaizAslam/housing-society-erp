@@ -321,24 +321,43 @@ document.getElementById('residentForm').addEventListener('submit', async (e) => 
 });
 
 // Delete resident
-async function deleteResident(id) {
-    if (!confirm('Are you sure you want to delete this resident?')) return;
+let pendingDeleteId = null;
+const confirmModal = document.getElementById('confirmModal');
+const confirmYesBtn = document.getElementById('confirmYesBtn');
+const confirmNoBtn = document.getElementById('confirmNoBtn');
+
+function deleteResident(id) {
+    pendingDeleteId = id;
+    confirmModal.classList.add('show');
+}
+
+confirmYesBtn.addEventListener('click', async () => {
+    if (pendingDeleteId === null) return;
     
     try {
-        const response = await fetch(`${API_URL}/residents/${id}`, {
+        const response = await fetch(`${API_URL}/residents/${pendingDeleteId}`, {
             method: 'DELETE',
             headers: { 'Authorization': `Bearer ${token}` }
         });
         
         if (response.ok) {
             alert('Resident deleted successfully');
+            confirmModal.classList.remove('show');
+            pendingDeleteId = null;
             loadResidents();
+        } else {
+            alert('Failed to delete resident');
         }
     } catch (error) {
         console.error('Error deleting resident:', error);
         alert('Failed to delete resident');
     }
-}
+});
+
+confirmNoBtn.addEventListener('click', () => {
+    confirmModal.classList.remove('show');
+    pendingDeleteId = null;
+});
 
 // Load initial data
 loadDashboardStats();

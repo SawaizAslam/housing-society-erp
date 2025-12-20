@@ -390,6 +390,22 @@ tbody tr:hover {
     color: #2c3e50;
 }
 
+.modal-sm {
+    max-width: 400px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.modal-content p {
+    margin-bottom: 15px;
+    color: #555;
+}
+
 /* Report Styles */
 .report-buttons {
     margin: 20px 0;
