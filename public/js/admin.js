@@ -50,18 +50,30 @@ async function loadDashboardStats() {
             }).then(r => r.json())
         ]);
         
+        // Residents stats
         document.getElementById('totalResidents').textContent = residents.length;
+        document.getElementById('unitsOccupied').textContent = `${residents.length} units occupied`;
         
+        // Payments stats
         const pending = invoices.filter(inv => inv.status === 'pending');
+        const pendingAmount = pending.reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
         document.getElementById('pendingPayments').textContent = pending.length;
+        document.getElementById('pendingAmount').textContent = `$${pendingAmount.toFixed(2)} due`;
         
+        // Maintenance stats
         const open = maintenance.filter(m => m.status === 'open');
+        const highPriority = open.filter(m => m.priority === 'high').length;
         document.getElementById('openMaintenance').textContent = open.length;
+        document.getElementById('highPriority').textContent = `${highPriority} high priority`;
         
+        // Revenue stats
         const paidThisMonth = invoices
             .filter(inv => inv.status === 'paid' && isCurrentMonth(inv.paid_date))
             .reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
+        const totalDue = invoices.reduce((sum, inv) => sum + parseFloat(inv.amount), 0);
+        const collectionRate = totalDue > 0 ? ((invoices.filter(i => i.status === 'paid').length / invoices.length) * 100).toFixed(0) : 0;
         document.getElementById('monthlyRevenue').textContent = `$${paidThisMonth.toFixed(2)}`;
+        document.getElementById('collectionRate').textContent = `${collectionRate}% collected`;
     } catch (error) {
         console.error('Error loading stats:', error);
     }
