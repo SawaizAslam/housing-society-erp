@@ -19,6 +19,7 @@
                 <li><a href="#" data-section="billing">Billing</a></li>
                 <li><a href="#" data-section="maintenance">Maintenance</a></li>
                 <li><a href="#" data-section="reports">Reports</a></li>
+                <li><a href="#" data-section="settings">Settings</a></li>
                 <li><a href="#" id="logoutBtn">Logout</a></li>
             </ul>
         </nav>
@@ -132,6 +133,41 @@
                     <button class="btn btn-secondary" id="maintenanceReportBtn">Maintenance Report</button>
                 </div>
                 <div id="reportContent" class="report-content"></div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="content-section">
+                <h1>Account Settings</h1>
+                <div style="max-width: 600px;">
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 4px; margin-bottom: 20px;">
+                        <h2>Profile Information</h2>
+                        <p><strong>Username:</strong> <span id="profileUsername">-</span></p>
+                        <p><strong>Role:</strong> <span id="profileRole">-</span></p>
+                        <p><strong>Member Since:</strong> <span id="profileCreated">-</span></p>
+                    </div>
+
+                    <div style="background-color: #f9f9f9; padding: 20px; border-radius: 4px;">
+                        <h2>Change Password</h2>
+                        <form id="changePasswordForm">
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" name="currentPassword" required>
+                                <span class="error-text" data-field="currentPassword"></span>
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" name="newPassword" required>
+                                <span class="error-text" data-field="newPassword"></span>
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" name="confirmPassword" required>
+                                <span class="error-text" data-field="confirmPassword"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Change Password</button>
+                        </form>
+                    </div>
+                </div>
             </section>
         </main>
     </div>

@@ -104,6 +104,9 @@ async function loadSectionData(section) {
         case 'reports':
             // Reports loaded on button click
             break;
+        case 'settings':
+            loadUserProfile();
+            break;
     }
 }
 
@@ -945,6 +948,72 @@ if (recurringForm) {
         } catch (error) {
             console.error('Error creating recurring invoice:', error);
             alert('Failed to create recurring invoice template');
+        }
+    });
+}
+
+// User Profile & Settings
+async function loadUserProfile() {
+    try {
+        const response = await fetch(`${API_URL}/user/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const profile = await response.json();
+        
+        document.getElementById('profileUsername').textContent = profile.username;
+        document.getElementById('profileRole').textContent = profile.role.charAt(0).toUpperCase() + profile.role.slice(1);
+        document.getElementById('profileCreated').textContent = new Date(profile.created_at).toLocaleDateString();
+    } catch (error) {
+        console.error('Error loading profile:', error);
+    }
+}
+
+const changePasswordForm = document.getElementById('changePasswordForm');
+if (changePasswordForm) {
+    changePasswordForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Clear previous errors
+        document.querySelectorAll('[data-field]').forEach(el => el.textContent = '');
+        
+        const formData = new FormData(e.target);
+        const data = {
+            currentPassword: formData.get('currentPassword'),
+            newPassword: formData.get('newPassword'),
+            confirmPassword: formData.get('confirmPassword')
+        };
+        
+        try {
+            const response = await fetch(`${API_URL}/user/change-password`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('Password changed successfully! Please login again.');
+                localStorage.clear();
+                window.location.href = 'index.html';
+            } else {
+                // Display error on the form
+                if (result.message.includes('current password')) {
+                    document.querySelector('[data-field="currentPassword"]').textContent = result.message;
+                } else if (result.message.includes('not match')) {
+                    document.querySelector('[data-field="confirmPassword"]').textContent = result.message;
+                } else if (result.message.includes('least 6')) {
+                    document.querySelector('[data-field="newPassword"]').textContent = result.message;
+                } else {
+                    alert('Error: ' + result.message);
+                }
+            }
+        } catch (error) {
+            console.error('Error changing password:', error);
+            alert('Failed to change password');
         }
     });
 }
