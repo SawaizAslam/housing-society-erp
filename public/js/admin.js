@@ -223,6 +223,23 @@ const residentModal = document.getElementById('residentModal');
 const modalClose = residentModal.querySelector('.close');
 let editingResidentId = null;
 
+// Input sanitization utility
+function sanitizeInput(input) {
+    return input
+        .trim()
+        .replace(/[<>]/g, '')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#x27;');
+}
+
+function sanitizeFormData(data) {
+    const sanitized = {};
+    Object.keys(data).forEach(key => {
+        sanitized[key] = sanitizeInput(data[key]);
+    });
+    return sanitized;
+}
+
 // Form validation functions
 function validateResidentForm(data) {
     const errors = {};
@@ -298,7 +315,7 @@ document.getElementById('residentForm').addEventListener('submit', async (e) => 
     document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
     
     const formData = new FormData(e.target);
-    const data = Object.fromEntries(formData);
+    let data = Object.fromEntries(formData);
     
     // Validate form data
     const errors = validateResidentForm(data);
@@ -306,6 +323,9 @@ document.getElementById('residentForm').addEventListener('submit', async (e) => 
         displayErrors(errors);
         return;
     }
+    
+    // Sanitize data
+    data = sanitizeFormData(data);
     
     try {
         const url = editingResidentId ? `${API_URL}/residents/${editingResidentId}` : `${API_URL}/residents`;
