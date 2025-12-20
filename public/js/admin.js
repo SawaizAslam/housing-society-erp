@@ -96,30 +96,35 @@ async function loadSectionData(section) {
 }
 
 // Load residents
+let allResidents = [];
+
 async function loadResidents() {
     try {
         const response = await fetch(`${API_URL}/residents`, {
             headers: { 'Authorization': `Bearer ${token}` }
         });
-        const residents = await response.json();
-        
-        const tbody = document.querySelector('#residentsTable tbody');
-        tbody.innerHTML = residents.map(r => `
-            <tr>
-                <td>${r.id}</td>
-                <td>${r.name}</td>
-                <td>${r.unit}</td>
-                <td>${r.email}</td>
-                <td>${r.phone}</td>
-                <td>
-                    <button class="btn btn-secondary" onclick="editResident(${r.id})">Edit</button>
-                    <button class="btn btn-danger" onclick="deleteResident(${r.id})">Delete</button>
-                </td>
-            </tr>
-        `).join('');
+        allResidents = await response.json();
+        renderResidents(allResidents);
     } catch (error) {
         console.error('Error loading residents:', error);
     }
+}
+
+function renderResidents(residents) {
+    const tbody = document.querySelector('#residentsTable tbody');
+    tbody.innerHTML = residents.map(r => `
+        <tr>
+            <td>${r.id}</td>
+            <td>${r.name}</td>
+            <td>${r.unit}</td>
+            <td>${r.email}</td>
+            <td>${r.phone}</td>
+            <td>
+                <button class="btn btn-secondary" onclick="editResident(${r.id})">Edit</button>
+                <button class="btn btn-danger" onclick="deleteResident(${r.id})">Delete</button>
+            </td>
+        </tr>
+    `).join('');
 }
 
 // Load invoices
@@ -291,3 +296,16 @@ async function deleteResident(id) {
 
 // Load initial data
 loadDashboardStats();
+
+// Search functionality
+const residentSearch = document.getElementById('residentSearch');
+if (residentSearch) {
+    residentSearch.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const filtered = allResidents.filter(r => 
+            r.name.toLowerCase().includes(searchTerm) || 
+            r.unit.toLowerCase().includes(searchTerm)
+        );
+        renderResidents(filtered);
+    });
+}
