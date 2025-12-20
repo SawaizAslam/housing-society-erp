@@ -482,6 +482,141 @@ function deleteInvoice(id) {
     confirmModal.classList.add('show');
 }
 
+// Report functionality
+document.getElementById('paymentReportBtn').addEventListener('click', async () => {
+    try {
+        const response = await fetch(`${API_URL}/reports/payments`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const report = await response.json();
+        
+        const content = document.getElementById('reportContent');
+        content.innerHTML = `
+            <div class="report-section">
+                <h3>Payment Report</h3>
+                <div class="report-stats">
+                    <div class="report-stat">
+                        <label>Total Payments</label>
+                        <p class="stat-value">${report.totalPayments}</p>
+                    </div>
+                    <div class="report-stat">
+                        <label>Total Amount</label>
+                        <p class="stat-value">$${parseFloat(report.totalAmount).toFixed(2)}</p>
+                    </div>
+                    <div class="report-stat">
+                        <label>This Month</label>
+                        <p class="stat-value">$${parseFloat(report.thisMonth).toFixed(2)}</p>
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 30px; margin-bottom: 15px;">Payment Details</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${report.payments.map(p => `
+                                <tr>
+                                    <td>${p.invoice_id}</td>
+                                    <td>$${parseFloat(p.amount).toFixed(2)}</td>
+                                    <td>${p.payment_method}</td>
+                                    <td>${new Date(p.payment_date).toLocaleDateString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    } catch (error) {
+        console.error('Error loading payment report:', error);
+        document.getElementById('reportContent').innerHTML = '<p style="color: red;">Error loading report</p>';
+    }
+});
+
+document.getElementById('maintenanceReportBtn').addEventListener('click', async () => {
+    try {
+        const response = await fetch(`${API_URL}/reports/maintenance`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const report = await response.json();
+        
+        const content = document.getElementById('reportContent');
+        content.innerHTML = `
+            <div class="report-section">
+                <h3>Maintenance Report</h3>
+                <div class="report-stats">
+                    <div class="report-stat">
+                        <label>Total Requests</label>
+                        <p class="stat-value">${report.totalRequests}</p>
+                    </div>
+                    <div class="report-stat">
+                        <label>Open</label>
+                        <p class="stat-value" style="color: #dc3545;">${report.openRequests}</p>
+                    </div>
+                    <div class="report-stat">
+                        <label>Closed</label>
+                        <p class="stat-value" style="color: #28a745;">${report.closedRequests}</p>
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 30px; margin-bottom: 15px;">By Priority</h4>
+                <div class="priority-breakdown">
+                    <div class="priority-item">
+                        <span class="priority-label priority-high">High</span>
+                        <span class="priority-count">${report.byPriority.high}</span>
+                    </div>
+                    <div class="priority-item">
+                        <span class="priority-label priority-medium">Medium</span>
+                        <span class="priority-count">${report.byPriority.medium}</span>
+                    </div>
+                    <div class="priority-item">
+                        <span class="priority-label priority-low">Low</span>
+                        <span class="priority-count">${report.byPriority.low}</span>
+                    </div>
+                </div>
+                
+                <h4 style="margin-top: 30px; margin-bottom: 15px;">All Requests</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Request #</th>
+                                <th>Resident</th>
+                                <th>Issue</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${report.requests.map(r => `
+                                <tr>
+                                    <td>${r.id}</td>
+                                    <td>${r.resident_name}</td>
+                                    <td>${r.issue}</td>
+                                    <td><span class="priority-badge priority-${r.priority}">${r.priority}</span></td>
+                                    <td><span class="status-badge status-${r.status}">${r.status}</span></td>
+                                    <td>${new Date(r.created_at).toLocaleDateString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    } catch (error) {
+        console.error('Error loading maintenance report:', error);
+        document.getElementById('reportContent').innerHTML = '<p style="color: red;">Error loading report</p>';
+    }
+});
+
 // Load initial data
 loadDashboardStats();
 
