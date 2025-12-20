@@ -383,15 +383,12 @@ document.getElementById('residentForm').addEventListener('submit', async (e) => 
     }
 });
 
-// Delete resident
+// Delete resident and invoice modal handling
 let pendingDeleteId = null;
+let pendingDeleteType = null; // 'resident' or 'invoice'
 const confirmModal = document.getElementById('confirmModal');
 const confirmYesBtn = document.getElementById('confirmYesBtn');
 const confirmNoBtn = document.getElementById('confirmNoBtn');
-
-// Confirmation modal state
-let pendingDeleteType = null; // 'resident' or 'invoice'
-let pendingDeleteId = null;
 
 function deleteResident(id) {
     pendingDeleteId = id;
@@ -400,8 +397,15 @@ function deleteResident(id) {
     confirmModal.classList.add('show');
 }
 
+function deleteInvoice(id) {
+    pendingDeleteId = id;
+    pendingDeleteType = 'invoice';
+    document.getElementById('confirmMessage').textContent = 'Are you sure you want to delete this invoice?';
+    confirmModal.classList.add('show');
+}
+
 confirmYesBtn.addEventListener('click', async () => {
-    if (pendingDeleteId === null) return;
+    if (pendingDeleteId === null || pendingDeleteType === null) return;
     
     try {
         if (pendingDeleteType === 'resident') {
