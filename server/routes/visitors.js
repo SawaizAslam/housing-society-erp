@@ -204,6 +204,7 @@ const notificationService = new VisitorNotificationService();
 // Get all visitor passes with filters
 router.get('/', authMiddleware, async (req, res) => {
     try {
+        // Extract query parameters for filtering
         const { status, date, residentId } = req.query;
         const filters = {};
         
@@ -211,7 +212,10 @@ router.get('/', authMiddleware, async (req, res) => {
         if (date) filters.date = date;
         if (residentId) filters.residentId = parseInt(residentId);
         
+        // TODO: Add pagination for large datasets
         const visitorPasses = await visitorRepo.getAllVisitorPasses(filters);
+        
+        console.log(`Found ${visitorPasses.length} visitor records`); // Debug logging
         
         res.json({
             success: true,
