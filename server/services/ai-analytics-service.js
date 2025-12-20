@@ -1,7 +1,7 @@
 const db = require('../config/database');
 
-// Smart Analytics Service
-class AIAnalyticsService {
+// Analytics Service
+class AnalyticsService {
     constructor() {
         this.insightsCache = new Map();
         this.analysisDepth = {
@@ -1022,4 +1022,4 @@ class AIAnalyticsService {
     }
 }
 
-module.exports = AIAnalyticsService;
+module.exports = AnalyticsService;

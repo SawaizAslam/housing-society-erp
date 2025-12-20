@@ -36,8 +36,8 @@ app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/recurring', recurringRoutes);
 app.use('/api/export', exportRoutes);
-app.use('/api/visitors', visitorRoutes);
 app.use('/api/ai-visitors', aiVisitorRoutes);
+app.use('/api/visitors', visitorRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

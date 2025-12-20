@@ -1,7 +1,7 @@
 const db = require('../config/database');
 
-// Smart Visitor Management Service
-class AIVisitorService {
+// Visitor Management Service
+class VisitorService {
     constructor() {
         this.anomalyThresholds = {
             visitFrequency: 3, // visits per week
@@ -38,9 +38,9 @@ class AIVisitorService {
             this.analyzeResidentPatterns(visitors);
             this.analyzeSeasonalPatterns(visitors);
             
-            console.log('🤖 AI Visitor Service initialized with historical patterns');
+            console.log('Visitor Service initialized with historical patterns');
         } catch (error) {
-            console.error('Error initializing AI patterns:', error);
+            console.error('Error initializing visitor patterns:', error);
         }
     }
 
@@ -1109,4 +1109,4 @@ class AIVisitorService {
     }
 }
 
-module.exports = AIVisitorService;
+module.exports = VisitorService;
