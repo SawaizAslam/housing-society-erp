@@ -73,4 +73,15 @@ router.put('/:id', authMiddleware, async (req, res) => {
     }
 });
 
+// Delete invoice
+router.delete('/:id', authMiddleware, roleMiddleware(['admin']), async (req, res) => {
+    try {
+        await db.query('DELETE FROM invoices WHERE id = ?', [req.params.id]);
+        res.json({ message: 'Invoice deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting invoice:', error);
+        res.status(500).json({ message: 'Failed to delete invoice' });
+    }
+});
+
 module.exports = router;

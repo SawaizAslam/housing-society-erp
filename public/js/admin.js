@@ -144,7 +144,8 @@ async function loadInvoices() {
                 <td>${new Date(inv.due_date).toLocaleDateString()}</td>
                 <td><span class="status-badge status-${inv.status}">${inv.status}</span></td>
                 <td>
-                    <button class="btn btn-secondary" onclick="viewInvoice(${inv.id})">View</button>
+                    <button class="btn btn-secondary" onclick="updateInvoiceStatus(${inv.id}, '${inv.status}')">Update</button>
+                    <button class="btn btn-danger" onclick="deleteInvoice(${inv.id})">Delete</button>
                 </td>
             </tr>
         `).join('');
@@ -358,6 +359,55 @@ confirmNoBtn.addEventListener('click', () => {
     confirmModal.classList.remove('show');
     pendingDeleteId = null;
 });
+
+// Invoice management functions
+async function updateInvoiceStatus(id, currentStatus) {
+    const newStatus = currentStatus === 'pending' ? 'paid' : 'pending';
+    
+    try {
+        const response = await fetch(`${API_URL}/invoices/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus })
+        });
+        
+        if (response.ok) {
+            alert(`Invoice status updated to ${newStatus}`);
+            loadInvoices();
+        }
+    } catch (error) {
+        console.error('Error updating invoice:', error);
+        alert('Failed to update invoice');
+    }
+}
+
+async function deleteInvoice(id) {
+    pendingDeleteId = id;
+    document.getElementById('confirmMessage').textContent = 'Are you sure you want to delete this invoice?';
+    confirmModal.classList.add('show');
+    
+    // Temporarily replace confirm button to handle invoice delete
+    confirmYesBtn.onclick = async () => {
+        try {
+            const response = await fetch(`${API_URL}/invoices/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                alert('Invoice deleted successfully');
+                confirmModal.classList.remove('show');
+                loadInvoices();
+            }
+        } catch (error) {
+            console.error('Error deleting invoice:', error);
+            alert('Failed to delete invoice');
+        }
+    };
+}
 
 // Load initial data
 loadDashboardStats();
