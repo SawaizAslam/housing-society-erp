@@ -210,10 +210,45 @@ const residentModal = document.getElementById('residentModal');
 const modalClose = residentModal.querySelector('.close');
 let editingResidentId = null;
 
+// Form validation functions
+function validateResidentForm(data) {
+    const errors = {};
+    
+    if (!data.name || data.name.trim().length < 3) {
+        errors.name = 'Name must be at least 3 characters';
+    }
+    
+    if (!data.unit || data.unit.trim().length < 2) {
+        errors.unit = 'Unit number must be at least 2 characters';
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!data.email || !emailRegex.test(data.email)) {
+        errors.email = 'Please enter a valid email address';
+    }
+    
+    const phoneRegex = /^[\d\s\-\+\(\)]+$/;
+    if (!data.phone || data.phone.length < 10 || !phoneRegex.test(data.phone)) {
+        errors.phone = 'Please enter a valid phone number (10+ digits)';
+    }
+    
+    return errors;
+}
+
+function displayErrors(errors) {
+    Object.keys(errors).forEach(field => {
+        const errorEl = document.querySelector(`[data-field="${field}"]`);
+        if (errorEl) {
+            errorEl.textContent = errors[field];
+        }
+    });
+}
+
 document.getElementById('addResidentBtn').addEventListener('click', () => {
     editingResidentId = null;
     document.getElementById('modalTitle').textContent = 'Add Resident';
     document.getElementById('residentForm').reset();
+    document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
     residentModal.classList.add('show');
 });
 
@@ -245,8 +280,19 @@ async function editResident(id) {
 
 document.getElementById('residentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    
+    // Clear previous errors
+    document.querySelectorAll('.error-text').forEach(el => el.textContent = '');
+    
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData);
+    
+    // Validate form data
+    const errors = validateResidentForm(data);
+    if (Object.keys(errors).length > 0) {
+        displayErrors(errors);
+        return;
+    }
     
     try {
         const url = editingResidentId ? `${API_URL}/residents/${editingResidentId}` : `${API_URL}/residents`;

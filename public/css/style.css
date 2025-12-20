@@ -154,6 +154,14 @@ body {
     text-align: center;
 }
 
+.error-text {
+    display: block;
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 5px;
+    min-height: 18px;
+}
+
 .demo-credentials {
     margin-top: 30px;
     padding: 20px;
