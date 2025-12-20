@@ -180,6 +180,19 @@ body {
     color: #666;
 }
 
+/* Form Row Layout */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Dashboard Styles */
 .dashboard {
     display: flex;
