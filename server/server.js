@@ -11,6 +11,8 @@ const paymentRoutes = require('./routes/payments');
 const maintenanceRoutes = require('./routes/maintenance');
 const reportRoutes = require('./routes/reports');
 const recurringRoutes = require('./routes/recurring');
+const exportRoutes = require('./routes/export');
+const visitorRoutes = require('./routes/visitors');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -32,6 +34,8 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/maintenance', maintenanceRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/recurring', recurringRoutes);
+app.use('/api/export', exportRoutes);
+app.use('/api/visitors', visitorRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
