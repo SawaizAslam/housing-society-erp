@@ -203,8 +203,10 @@ async function closeMaintenance(id) {
 // Modal handling
 const residentModal = document.getElementById('residentModal');
 const modalClose = residentModal.querySelector('.close');
+let editingResidentId = null;
 
 document.getElementById('addResidentBtn').addEventListener('click', () => {
+    editingResidentId = null;
     document.getElementById('modalTitle').textContent = 'Add Resident';
     document.getElementById('residentForm').reset();
     residentModal.classList.add('show');
@@ -214,14 +216,39 @@ modalClose.addEventListener('click', () => {
     residentModal.classList.remove('show');
 });
 
+// Edit resident
+async function editResident(id) {
+    try {
+        const response = await fetch(`${API_URL}/residents/${id}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const resident = await response.json();
+        
+        editingResidentId = id;
+        document.getElementById('modalTitle').textContent = 'Edit Resident';
+        document.querySelector('input[name="name"]').value = resident.name;
+        document.querySelector('input[name="unit"]').value = resident.unit;
+        document.querySelector('input[name="email"]').value = resident.email;
+        document.querySelector('input[name="phone"]').value = resident.phone;
+        
+        residentModal.classList.add('show');
+    } catch (error) {
+        console.error('Error loading resident:', error);
+        alert('Failed to load resident data');
+    }
+}
+
 document.getElementById('residentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(e.target);
     const data = Object.fromEntries(formData);
     
     try {
-        const response = await fetch(`${API_URL}/residents`, {
-            method: 'POST',
+        const url = editingResidentId ? `${API_URL}/residents/${editingResidentId}` : `${API_URL}/residents`;
+        const method = editingResidentId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
             headers: {
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
@@ -230,13 +257,15 @@ document.getElementById('residentForm').addEventListener('submit', async (e) => 
         });
         
         if (response.ok) {
-            alert('Resident added successfully');
+            const message = editingResidentId ? 'Resident updated successfully' : 'Resident added successfully';
+            alert(message);
             residentModal.classList.remove('show');
+            editingResidentId = null;
             loadResidents();
         }
     } catch (error) {
-        console.error('Error adding resident:', error);
-        alert('Failed to add resident');
+        console.error('Error saving resident:', error);
+        alert('Failed to save resident');
     }
 });
 
