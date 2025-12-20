@@ -1672,8 +1672,222 @@ if (checkOutVisitorBtn) {
     });
 }
 
+// ========================================
+// ADD VISITOR FUNCTIONALITY
+// ========================================
+
+const addVisitorModal = document.getElementById('addVisitorModal');
+const addVisitorBtn = document.getElementById('addVisitorBtn');
+const addVisitorClose = document.getElementById('addVisitorClose');
+const addVisitorCancelBtn = document.getElementById('addVisitorCancelBtn');
+const addVisitorForm = document.getElementById('addVisitorForm');
+
+// Open Add Visitor Modal
+if (addVisitorBtn) {
+    addVisitorBtn.addEventListener('click', async () => {
+        await populateResidentDropdown();
+        setDefaultVisitDateTime();
+        clearFormErrors();
+        addVisitorForm.reset();
+        addVisitorModal.classList.add('show');
+    });
+}
+
+// Close Add Visitor Modal
+if (addVisitorClose) {
+    addVisitorClose.addEventListener('click', () => {
+        addVisitorModal.classList.remove('show');
+    });
+}
+
+if (addVisitorCancelBtn) {
+    addVisitorCancelBtn.addEventListener('click', () => {
+        addVisitorModal.classList.remove('show');
+    });
+}
+
+// Populate resident dropdown
+async function populateResidentDropdown() {
+    try {
+        const response = await fetch(`${API_URL}/residents`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const residents = await response.json();
+        
+        const select = document.getElementById('visitorResidentSelect');
+        if (select) {
+            select.innerHTML = '<option value="">Select Resident</option>';
+            residents.forEach(r => {
+                select.innerHTML += `<option value="${r.id}">${r.name} (Unit ${r.unit})</option>`;
+            });
+        }
+    } catch (error) {
+        console.error('Error loading residents:', error);
+        alert('Failed to load residents');
+    }
+}
+
+// Set default date and time
+function setDefaultVisitDateTime() {
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const currentTime = now.toTimeString().slice(0, 5);
+    
+    const visitDateInput = document.getElementById('visitDateInput');
+    const visitTimeInput = document.getElementById('visitTimeInput');
+    
+    if (visitDateInput) visitDateInput.value = today;
+    if (visitTimeInput) visitTimeInput.value = currentTime;
+}
+
+// Clear form errors
+function clearFormErrors() {
+    document.querySelectorAll('.error-text').forEach(el => {
+        el.textContent = '';
+    });
+}
+
+// Visitor form validation
+function validateVisitorForm(data) {
+    const errors = {};
+    
+    if (!data.residentId) {
+        errors.residentId = 'Please select a resident';
+    }
+    
+    if (!data.visitorName || data.visitorName.trim().length < 2) {
+        errors.visitorName = 'Visitor name must be at least 2 characters';
+    }
+    
+    const phoneRegex = /^[\d\s\-\+\(\)]+$/;
+    if (data.visitorPhone && data.visitorPhone.length > 0 && data.visitorPhone.length < 10) {
+        errors.visitorPhone = 'Please enter a valid phone number';
+    }
+    
+    if (!data.visitorIdType) {
+        errors.visitorIdType = 'Please select an ID type';
+    }
+    
+    if (!data.visitorIdNumber || data.visitorIdNumber.trim().length < 3) {
+        errors.visitorIdNumber = 'ID number must be at least 3 characters';
+    }
+    
+    if (!data.visitPurpose) {
+        errors.visitPurpose = 'Please select visit purpose';
+    }
+    
+    // Validate visit date (should not be in the past)
+    if (data.visitDate) {
+        const visitDate = new Date(data.visitDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (visitDate < today) {
+            errors.visitDate = 'Visit date cannot be in the past';
+        }
+    }
+    
+    // Validate visit time
+    if (data.visitDate && data.visitTime) {
+        const visitDateTime = new Date(`${data.visitDate}T${data.visitTime}`);
+        const now = new Date();
+        
+        // If visit is today, check if time is in the past
+        const visitDate = new Date(data.visitDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (visitDate.getTime() === today.getTime() && visitDateTime <= now) {
+            errors.visitTime = 'Visit time cannot be in the past';
+        }
+    }
+    
+    return errors;
+}
+
+// Handle Add Visitor Form Submission
+if (addVisitorForm) {
+    addVisitorForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Clear previous errors
+        clearFormErrors();
+        
+        const formData = new FormData(e.target);
+        let data = Object.fromEntries(formData);
+        
+        // Validate form data
+        const errors = validateVisitorForm(data);
+        if (Object.keys(errors).length > 0) {
+            displayFormErrors(errors);
+            return;
+        }
+        
+        // Sanitize and prepare data
+        data = sanitizeVisitorFormData(data);
+        
+        try {
+            const response = await fetch(`${API_URL}/visitors`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    residentId: parseInt(data.residentId),
+                    visitorName: data.visitorName,
+                    visitorPhone: data.visitorPhone || null,
+                    visitorIdType: data.visitorIdType,
+                    visitorIdNumber: data.visitorIdNumber,
+                    visitPurpose: data.visitPurpose,
+                    expectedDuration: parseInt(data.expectedDuration),
+                    visitDate: data.visitDate,
+                    visitTime: data.visitTime
+                })
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                alert('Visitor pass created successfully! Pass ID: ' + result.data.id);
+                addVisitorForm.reset();
+                addVisitorModal.classList.remove('show');
+                loadVisitors(); // Refresh the visitors table
+            } else {
+                alert('Failed to create visitor pass: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Error creating visitor pass:', error);
+            alert('Failed to create visitor pass. Please try again.');
+        }
+    });
+}
+
+// Sanitize visitor form data
+function sanitizeVisitorFormData(data) {
+    const sanitized = {};
+    Object.keys(data).forEach(key => {
+        if (typeof data[key] === 'string') {
+            sanitized[key] = sanitizeInput(data[key]);
+        } else {
+            sanitized[key] = data[key];
+        }
+    });
+    return sanitized;
+}
+
+// Display form errors
+function displayFormErrors(errors) {
+    Object.keys(errors).forEach(field => {
+        const errorEl = document.querySelector(`[data-field="${field}"]`);
+        if (errorEl) {
+            errorEl.textContent = errors[field];
+        }
+    });
+}
+
 // Close modals when clicking outside
-[visitorDetailsModal, visitorLogsModal].forEach(modal => {
+[visitorDetailsModal, visitorLogsModal, addVisitorModal].forEach(modal => {
     if (modal) {
         modal.addEventListener('click', (e) => {
             if (e.target === modal) {

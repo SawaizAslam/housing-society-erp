@@ -151,6 +151,7 @@
             <section id="visitors" class="content-section">
                 <h1>Visitor Management</h1>
                 <div class="controls-bar">
+                    <button class="btn btn-primary" id="addVisitorBtn">Add New Visitor</button>
                     <input type="text" id="visitorSearch" placeholder="Search by visitor name or resident..." class="search-input">
                     <select id="visitorStatusFilter" class="filter-select">
                         <option value="">All Status</option>
@@ -448,6 +449,101 @@
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal for Add New Visitor -->
+    <div id="addVisitorModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="addVisitorClose">&times;</span>
+            <h2>Create New Visitor Pass</h2>
+            <form id="addVisitorForm">
+                <div class="form-group">
+                    <label>Resident <span style="color: red;">*</span></label>
+                    <select name="residentId" id="visitorResidentSelect" required>
+                        <option value="">Select Resident</option>
+                    </select>
+                    <span class="error-text" data-field="residentId"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Visitor Name <span style="color: red;">*</span></label>
+                    <input type="text" name="visitorName" required placeholder="Enter visitor's full name">
+                    <span class="error-text" data-field="visitorName"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Visitor Phone</label>
+                    <input type="tel" name="visitorPhone" placeholder="+1 (555) 123-4567">
+                    <span class="error-text" data-field="visitorPhone"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>ID Type <span style="color: red;">*</span></label>
+                    <select name="visitorIdType" required>
+                        <option value="">Select ID Type</option>
+                        <option value="driver_license">Driver's License</option>
+                        <option value="national_id">National ID</option>
+                        <option value="passport">Passport</option>
+                        <option value="military_id">Military ID</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <span class="error-text" data-field="visitorIdType"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>ID Number <span style="color: red;">*</span></label>
+                    <input type="text" name="visitorIdNumber" required placeholder="Enter ID number">
+                    <span class="error-text" data-field="visitorIdNumber"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Visit Purpose <span style="color: red;">*</span></label>
+                    <select name="visitPurpose" required>
+                        <option value="">Select Purpose</option>
+                        <option value="personal_visit">Personal Visit</option>
+                        <option value="business_meeting">Business Meeting</option>
+                        <option value="delivery">Delivery</option>
+                        <option value="maintenance_service">Maintenance/Service</option>
+                        <option value="inspection">Inspection</option>
+                        <option value="event">Event/Function</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <span class="error-text" data-field="visitPurpose"></span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Expected Duration (minutes)</label>
+                    <select name="expectedDuration">
+                        <option value="60">1 hour</option>
+                        <option value="120" selected>2 hours</option>
+                        <option value="180">3 hours</option>
+                        <option value="240">4 hours</option>
+                        <option value="360">6 hours</option>
+                        <option value="480">8 hours</option>
+                        <option value="720">12 hours</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Visit Date <span style="color: red;">*</span></label>
+                        <input type="date" name="visitDate" required id="visitDateInput">
+                        <span class="error-text" data-field="visitDate"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Visit Time <span style="color: red;">*</span></label>
+                        <input type="time" name="visitTime" required id="visitTimeInput">
+                        <span class="error-text" data-field="visitTime"></span>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Create Visitor Pass</button>
+                    <button type="button" class="btn btn-secondary" id="addVisitorCancelBtn">Cancel</button>
+                </div>
+            </form>
         </div>
     </div>
     
