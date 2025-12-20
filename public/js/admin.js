@@ -225,27 +225,11 @@ async function loadMaintenance() {
 }
 
 // Close maintenance request
-async function closeMaintenance(id) {
-    if (!confirm('Mark this request as closed?')) return;
-    
-    try {
-        const response = await fetch(`${API_URL}/maintenance/${id}`, {
-            method: 'PUT',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ status: 'closed' })
-        });
-        
-        if (response.ok) {
-            alert('Request closed successfully');
-            loadMaintenance();
-        }
-    } catch (error) {
-        console.error('Error closing request:', error);
-        alert('Failed to close request');
-    }
+function closeMaintenance(id) {
+    pendingDeleteId = id;
+    pendingDeleteType = 'maintenance';
+    document.getElementById('confirmMessage').textContent = 'Are you sure you want to close this maintenance request?';
+    confirmModal.classList.add('show');
 }
 
 // Modal handling
@@ -383,6 +367,75 @@ document.getElementById('residentForm').addEventListener('submit', async (e) => 
     }
 });
 
+// Maintenance modal handling
+const maintenanceModal = document.getElementById('maintenanceModal');
+const maintenanceClose = document.getElementById('maintenanceClose');
+const maintenanceForm = document.getElementById('maintenanceForm');
+const addMaintenanceBtn = document.getElementById('addMaintenanceBtn');
+
+addMaintenanceBtn.addEventListener('click', async () => {
+    // Populate resident dropdown
+    try {
+        const response = await fetch(`${API_URL}/residents`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const residents = await response.json();
+        
+        const select = maintenanceForm.querySelector('select[name="residentId"]');
+        select.innerHTML = '<option value="">Select Resident</option>';
+        residents.forEach(r => {
+            select.innerHTML += `<option value="${r.id}">${r.name} (${r.unit})</option>`;
+        });
+    } catch (error) {
+        console.error('Error loading residents:', error);
+    }
+    
+    maintenanceModal.classList.add('show');
+});
+
+maintenanceClose.addEventListener('click', () => {
+    maintenanceModal.classList.remove('show');
+});
+
+maintenanceForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData);
+    
+    if (!data.residentId) {
+        alert('Please select a resident');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_URL}/maintenance`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                residentId: parseInt(data.residentId),
+                issue: data.issue,
+                priority: data.priority
+            })
+        });
+        
+        if (response.ok) {
+            alert('Maintenance request created successfully');
+            maintenanceModal.classList.remove('show');
+            maintenanceForm.reset();
+            loadMaintenance();
+        } else {
+            alert('Failed to create maintenance request');
+        }
+    } catch (error) {
+        console.error('Error creating maintenance request:', error);
+        alert('Failed to create maintenance request');
+    }
+});
+
 // Delete resident and invoice modal handling
 let pendingDeleteId = null;
 let pendingDeleteType = null; // 'resident' or 'invoice'
@@ -438,10 +491,29 @@ confirmYesBtn.addEventListener('click', async () => {
             } else {
                 alert('Failed to delete invoice');
             }
+        } else if (pendingDeleteType === 'maintenance') {
+            const response = await fetch(`${API_URL}/maintenance/${pendingDeleteId}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ status: 'closed' })
+            });
+            
+            if (response.ok) {
+                alert('Maintenance request closed successfully');
+                confirmModal.classList.remove('show');
+                pendingDeleteId = null;
+                pendingDeleteType = null;
+                loadMaintenance();
+            } else {
+                alert('Failed to close maintenance request');
+            }
         }
     } catch (error) {
-        console.error('Error deleting item:', error);
-        alert('Failed to delete item');
+        console.error('Error processing action:', error);
+        alert('Failed to process action');
     }
 });
 
