@@ -124,6 +124,16 @@ async function loadResidents() {
 
 function renderResidents(residents) {
     const tbody = document.querySelector('#residentsTable tbody');
+    if (!tbody) {
+        console.error('Residents table tbody not found');
+        return;
+    }
+    
+    if (!residents || residents.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">No residents found</td></tr>';
+        return;
+    }
+    
     tbody.innerHTML = residents.map(r => `
         <tr>
             <td>${r.id}</td>
@@ -148,6 +158,16 @@ async function loadInvoices() {
         const invoices = await response.json();
         
         const tbody = document.querySelector('#invoicesTable tbody');
+        if (!tbody) {
+            console.error('Invoices table tbody not found');
+            return;
+        }
+        
+        if (!invoices || invoices.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">No invoices found</td></tr>';
+            return;
+        }
+        
         tbody.innerHTML = invoices.map(inv => `
             <tr>
                 <td>${inv.id}</td>
@@ -175,6 +195,16 @@ async function loadMaintenance() {
         const requests = await response.json();
         
         const tbody = document.querySelector('#maintenanceTable tbody');
+        if (!tbody) {
+            console.error('Maintenance table tbody not found');
+            return;
+        }
+        
+        if (!requests || requests.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">No maintenance requests found</td></tr>';
+            return;
+        }
+        
         tbody.innerHTML = requests.map(req => `
             <tr>
                 <td>${req.id}</td>
