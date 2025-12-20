@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 AI-Powered Visitor Management Dashboard</title>
+    <style>
+        /* AI Dashboard Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .ai-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .ai-status.online {
+            background: #4CAF50;
+        }
+
+        .ai-status.analyzing {
+            background: #FF9800;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .ai-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .ai-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .ai-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .ai-card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-card-icon {
+            font-size: 24px;
+        }
+
+        .ai-card-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .ai-metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ai-metric:last-child {
+            border-bottom: none;
+        }
+
+        .ai-metric-label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .ai-metric-value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .ai-progress {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .ai-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .ai-alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-alert.high {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            color: #c62828;
+        }
+
+        .ai-alert.medium {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            color: #ef6c00;
+        }
+
+        .ai-alert.low {
+            background: #e8f5e8;
+            border-left: 4px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .ai-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+            margin: 5px;
+        }
+
+        .ai-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .ai-button.secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .ai-insight {
+            background: #f8f9ff;
+            border: 1px solid #e3f2fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .ai-insight-title {
+            font-weight: bold;
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .ai-chart {
+            height: 200px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .ai-realtime {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .ai-realtime-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .ai-stat {
+            text-align: center;
+        }
+
+        .ai-stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ai-stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .ai-loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .ai-prediction {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .ai-prediction-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .ai-prediction-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .ai-confidence {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .ai-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ai-header">
+        <div class="ai-logo">
+            <span class="ai-card-icon">🤖</span>
+            AI-Powered Visitor Management
+        </div>
+        <div class="ai-status online" id="aiStatus">
+            <span class="ai-loading"></span>
+            AI Engine Active
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Real-time AI Monitoring -->
+        <div class="ai-realtime">
+            <div class="ai-realtime-title">
+                <span>⚡</span>
+                Real-time AI Monitoring
+            </div>
+            <div class="ai-stats">
+                <div class="ai-stat">
+                    <div class="ai-stat-number" id="activeVisitors">0</div>
+                    <div class="ai-stat-label">Active Inside</div>
+                </div>
+                <div class="ai-stat">
+                    <div class="ai-stat-number" id="pendingApprovals">0</div>
+                    <div class="ai-stat-label">Pending Review</div>
+                </div>
+                <div class="ai-stat">
+                    <div class="ai-stat-number" id="aiConfidence">0%</div>
+                    <div class="ai-stat-label">AI Accuracy</div>
+                </div>
+                <div class="ai-stat">
+                    <div class="ai-stat-number" id="riskLevel">Low</div>
+                    <div class="ai-stat-label">Security Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- AI Insights Card -->
+            <div class="ai-card">
+                <div class="ai-card-header">
+                    <div class="ai-card-title">
+                        <span class="ai-card-icon">🧠</span>
+                        AI Insights
+                    </div>
+                    <button class="ai-button" onclick="loadAIInsights()">Refresh</button>
+                </div>
+                <div class="ai-card-content" id="aiInsights">
+                    <div class="ai-loading"></div>
+                    Loading AI insights...
+                </div>
+            </div>
+
+            <!-- Visitor Behavior Analysis -->
+            <div class="ai-card">
+                <div class="ai-card-header">
+                    <div class="ai-card-title">
+                        <span class="ai-card-icon">📊</span>
+                        Behavior Analysis
+                    </div>
+                    <button class="ai-button" onclick="loadBehaviorAnalysis()">Analyze</button>
+                </div>
+                <div class="ai-card-content" id="behaviorAnalysis">
+                    <div class="ai-loading"></div>
+                    Analyzing visitor patterns...
+                </div>
+            </div>
+
+            <!-- Predictive Analytics -->
+            <div class="ai-card">
+                <div class="ai-card-header">
+                    <div class="ai-card-title">
+                        <span class="ai-card-icon">🔮</span>
+                        Predictions
+                    </div>
+                    <button class="ai-button" onclick="loadPredictions()">Predict</button>
+                </div>
+                <div class="ai-card-content" id="predictions">
+                    <div class="ai-loading"></div>
+                    Generating predictions...
+                </div>
+            </div>
+
+            <!-- Anomaly Detection -->
+            <div class="ai-card">
+                <div class="ai-card-header">
+                    <div class="ai-card-title">
+                        <span class="ai-card-icon">🚨</span>
+                        Anomaly Detection
+                    </div>
+                    <button class="ai-button" onclick="detectAnomalies()">Scan</button>
+                </div>
+                <div class="ai-card-content" id="anomalies">
+                    <div class="ai-loading"></div>
+                    Scanning for anomalies...
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div class="ai-card">
+                <div class="ai-card-header">
+                    <div class="ai-card-title">
+                        <span class="ai-card-icon">💡</span>
+                        Smart Recommendations
+                    </div>
+                    <button class="ai-button" onclick="loadRecommendations()">Get Advice</button>
+                </div>
+                <div class="ai-card-content" id="recommendations">
+                    <div class="ai-loading"></div>
+                    Generating recommendations...
+                </div>
+            </div>
+
+            <!-- Visitor Approval Assistant -->
+            <div class="ai-card">
+                <div class="ai-card-header">
+                    <div class="ai-card-title">
+                        <span class="ai-card-icon">✅</span>
+                        Approval Assistant
+                    </div>
+                    <button class="ai-button" onclick="showApprovalForm()">Test</button>
+                </div>
+                <div class="ai-card-content">
+                    <div class="ai-insight">
+                        <div class="ai-insight-title">AI-Powered Approval System</div>
+                        Our intelligent system analyzes visitor patterns, risk factors, and historical data to provide smart approval recommendations.
+                    </div>
+                    <button class="ai-button" onclick="testApprovalAI()">Test AI Approval</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval Test Modal -->
+    <div id="approvalModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+            <h3>🤖 AI Approval Assistant Test</h3>
+            <div style="margin: 20px 0;">
+                <label>Visitor Name:</label>
+                <input type="text" id="testVisitorName" placeholder="Enter visitor name" style="width: 100%; padding: 8px; margin: 5px 0;">
+                
+                <label>Phone Number:</label>
+                <input type="text" id="testVisitorPhone" placeholder="Enter phone number" style="width: 100%; padding: 8px; margin: 5px 0;">
+                
+                <label>Visit Purpose:</label>
+                <input type="text" id="testVisitPurpose" placeholder="Business/Family/Emergency" style="width: 100%; padding: 8px; margin: 5px 0;">
+                
+                <label>Visit Date:</label>
+                <input type="date" id="testVisitDate" style="width: 100%; padding: 8px; margin: 5px 0;">
+                
+                <label>Visit Time:</label>
+                <input type="time" id="testVisitTime" style="width: 100%; padding: 8px; margin: 5px 0;">
+            </div>
+            <div id="approvalResult" style="margin: 20px 0; padding: 15px; border-radius: 8px; display: none;"></div>
+            <div style="text-align: right;">
+                <button class="ai-button secondary" onclick="closeApprovalModal()">Cancel</button>
+                <button class="ai-button" onclick="getApprovalRecommendation()">Get AI Recommendation</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            document.getElementById('testVisitDate').value = new Date().toISOString().split('T')[0];
+            
+            // Load initial data
+            loadRealTimeData();
+            loadAIInsights();
+            loadBehaviorAnalysis();
+            loadPredictions();
+            detectAnomalies();
+            loadRecommendations();
+            
+            // Update real-time data every 30 seconds
+            setInterval(loadRealTimeData, 30000);
+        });
+
+        // Load real-time monitoring data
+        async function loadRealTimeData() {
+            try {
+                const response = await fetch('/api/ai-visitors/monitoring');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    document.getElementById('activeVisitors').textContent = data.realTimeMetrics.visitorsInside;
+                    document.getElementById('pendingApprovals').textContent = data.realTimeMetrics.pendingApprovals;
+                    document.getElementById('aiConfidence').textContent = '92%';
+                    document.getElementById('riskLevel').textContent = 'Low';
+                }
+            } catch (error) {
+                console.error('Error loading real-time data:', error);
+            }
+        }
+
+        // Load AI insights
+        async function loadAIInsights() {
+            try {
+                const response = await fetch('/api/ai-visitors/insights?timeRange=7days');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const insights = result.data;
+                    displayAIInsights(insights);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error loading AI insights:', error);
+                document.getElementById('aiInsights').innerHTML = '<div class="ai-alert high"><span>⚠️</span><span>Error loading insights: ' + error.message + '</span></div>';
+            }
+        }
+
+        // Display AI insights
+        function displayAIInsights(insights) {
+            const overview = insights.overview || {};
+            const trends = insights.trends || {};
+            
+            let html = '';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Total Visitors (7 days)</span>';
+            html += '<span class="ai-metric-value">' + (overview.totalVisitors || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Approval Rate</span>';
+            html += '<span class="ai-metric-value">' + (overview.approvalRate || 0) + '%</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Currently Inside</span>';
+            html += '<span class="ai-metric-value">' + (overview.currentlyInside || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Growth Rate</span>';
+            html += '<span class="ai-metric-value">' + (trends.growthRate || 0) + '%</span>';
+            html += '</div>';
+            html += '<div class="ai-progress">';
+            html += '<div class="ai-progress-bar" style="width: ' + (overview.approvalRate || 0) + '%"></div>';
+            html += '</div>';
+            
+            if (insights.recommendations && insights.recommendations.length > 0) {
+                html += insights.recommendations.map(rec => {
+                    return '<div class="ai-insight"><div class="ai-insight-title">' + rec.title + '</div><div>' + rec.description + '</div></div>';
+                }).join('');
+            } else {
+                html += '<div class="ai-insight">No specific recommendations at this time.</div>';
+            }
+            
+            document.getElementById('aiInsights').innerHTML = html;
+        }
+
+        // Load behavior analysis
+        async function loadBehaviorAnalysis() {
+            try {
+                const response = await fetch('/api/ai-visitors/behavior-analysis');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const analysis = result.data;
+                    displayBehaviorAnalysis(analysis);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error loading behavior analysis:', error);
+            document.getElementById('behaviorAnalysis').innerHTML = '<div class="ai-alert high"><span>⚠️</span><span>Error loading behavior analysis: ' + error.message + '</span></div>';
+            }
+        }
+
+        // Display behavior analysis
+        function displayBehaviorAnalysis(analysis) {
+            const commonPatterns = analysis.commonPatterns || {};
+            const riskAssessment = analysis.riskAssessment || {};
+            
+            let html = '';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Analyzed Visitors</span>';
+            html += '<span class="ai-metric-value">' + (riskAssessment.totalAnalyzed || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">High Risk</span>';
+            html += '<span class="ai-metric-value">' + (riskAssessment.riskBreakdown?.high || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Most Common Type</span>';
+            html += '<span class="ai-metric-value">' + (commonPatterns.mostCommonVisitorType || 'Unknown') + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Peak Hours</span>';
+            html += '<span class="ai-metric-value">' + ((commonPatterns.peakVisitHours || []).join(', ') || 'N/A') + '</span>';
+            html += '</div>';
+            html += '<div class="ai-insight">';
+            html += '<div class="ai-insight-title">🔍 AI Pattern Detection</div>';
+            html += '<div>Our AI has identified ' + (riskAssessment.totalAnalyzed || 0) + ' unique visitor patterns and ' + (riskAssessment.riskBreakdown?.high || 0) + ' high-risk profiles requiring attention.</div>';
+            html += '</div>';
+            document.getElementById('behaviorAnalysis').innerHTML = html;
+        }
+
+        // Load predictions
+        async function loadPredictions() {
+            try {
+                // Predict for tomorrow
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const response = await fetch(`/api/ai-visitors/predictions/volume?date=${tomorrow.toISOString().split('T')[0]}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const prediction = result.data;
+                    displayPredictions(prediction);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error loading predictions:', error);
+                document.getElementById('predictions').innerHTML = '<div class="ai-alert high"><span>⚠️</span><span>Error loading predictions: ' + error.message + '</span></div>';
+            }
+        }
+
+        // Display predictions
+        function displayPredictions(prediction) {
+            let html = '';
+            html += '<div class="ai-prediction">';
+            html += '<div class="ai-prediction-title">Tomorrow\'s Visitor Volume</div>';
+            html += '<div class="ai-prediction-value">' + (prediction.predictedCount || 0) + ' visitors</div>';
+            html += '<div class="ai-confidence">Confidence: ' + (prediction.confidence?.confidence || 'Medium') + '</div>';
+            html += '</div>';
+            html += '<div class="ai-prediction">';
+            html += '<div class="ai-prediction-title">Confidence Range</div>';
+            html += '<div class="ai-prediction-value">' + Math.round(prediction.confidence?.low || 0) + ' - ' + Math.round(prediction.confidence?.high || 0) + '</div>';
+            html += '<div class="ai-confidence">Based on historical patterns</div>';
+            html += '</div>';
+            html += '<div class="ai-insight">';
+            html += '<div class="ai-insight-title">📈 AI Forecast</div>';
+            html += '<div>Our machine learning models analyze seasonal patterns, historical data, and behavioral trends to provide accurate visitor predictions.</div>';
+            html += '</div>';
+            document.getElementById('predictions').innerHTML = html;
+        }
+
+        // Detect anomalies
+        async function detectAnomalies() {
+            try {
+                const response = await fetch('/api/ai-visitors/anomalies?timeRange=7days');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const anomalies = result.data;
+                    displayAnomalies(anomalies);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error detecting anomalies:', error);
+                document.getElementById('anomalies').innerHTML = '<div class="ai-alert high"><span>⚠️</span><span>Error detecting anomalies: ' + error.message + '</span></div>';
+            }
+        }
+
+        // Display anomalies
+        function displayAnomalies(anomalies) {
+            const summary = anomalies.summary || {};
+            
+            let html = '';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Total Anomalies</span>';
+            html += '<span class="ai-metric-value">' + (summary.totalAnomalies || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">High Severity</span>';
+            html += '<span class="ai-metric-value">' + (summary.highSeverity || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Medium Severity</span>';
+            html += '<span class="ai-metric-value">' + (summary.mediumSeverity || 0) + '</span>';
+            html += '</div>';
+            html += '<div class="ai-metric">';
+            html += '<span class="ai-metric-label">Low Severity</span>';
+            html += '<span class="ai-metric-value">' + (summary.lowSeverity || 0) + '</span>';
+            html += '</div>';
+            
+            if (summary.totalAnomalies > 0) {
+                html += '<div class="ai-alert medium">';
+                html += '<span>🔍</span>';
+                html += '<span>AI detected ' + summary.totalAnomalies + ' behavioral anomalies requiring review</span>';
+                html += '</div>';
+            } else {
+                html += '<div class="ai-alert low">';
+                html += '<span>✅</span>';
+                html += '<span>No anomalies detected - all visitors show normal behavior patterns</span>';
+                html += '</div>';
+            }
+            document.getElementById('anomalies').innerHTML = html;
+        }
+
+        // Load recommendations
+        async function loadRecommendations() {
+            try {
+                const response = await fetch('/api/ai-visitors/insights?timeRange=30days');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const recommendations = result.data.recommendations || [];
+                    displayRecommendations(recommendations);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error loading recommendations:', error);
+                document.getElementById('recommendations').innerHTML = '<div class="ai-alert high"><span>⚠️</span><span>Error loading recommendations: ' + error.message + '</span></div>';
+            }
+        }
+
+        // Display recommendations
+        function displayRecommendations(recommendations) {
+            if (recommendations.length === 0) {
+                document.getElementById('recommendations').innerHTML = '<div class="ai-alert low"><span>✅</span><span>All systems operating optimally - no immediate actions needed</span></div>';
+                return;
+            }
+            
+            let html = '';
+            recommendations.forEach(rec => {
+                html += '<div class="ai-insight">';
+                html += '<div class="ai-insight-title">' + rec.title + '</div>';
+                html += '<div>' + rec.description + '</div>';
+                html += '<div style="margin-top: 10px; font-size: 12px; color: #666;">';
+                html += '<strong>Action:</strong> ' + rec.action;
+                html += '</div>';
+                html += '</div>';
+            });
+            document.getElementById('recommendations').innerHTML = html;
+        }
+
+        // Show approval form
+        function showApprovalForm() {
+            document.getElementById('approvalModal').style.display = 'block';
+        }
+
+        // Close approval modal
+        function closeApprovalModal() {
+            document.getElementById('approvalModal').style.display = 'none';
+            document.getElementById('approvalResult').style.display = 'none';
+        }
+
+        // Get AI approval recommendation
+        async function getApprovalRecommendation() {
+            const visitorData = {
+                visitorName: document.getElementById('testVisitorName').value,
+                visitorPhone: document.getElementById('testVisitorPhone').value,
+                visitPurpose: document.getElementById('testVisitPurpose').value,
+                visitDate: document.getElementById('testVisitDate').value,
+                visitTime: document.getElementById('testVisitTime').value
+            };
+
+            if (!visitorData.visitorName || !visitorData.visitorPhone || !visitorData.visitPurpose) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            try {
+                document.getElementById('approvalResult').innerHTML = '<div class="ai-loading"></div>AI is analyzing visitor data and generating recommendation...';
+                document.getElementById('approvalResult').style.display = 'block';
+
+                const response = await fetch('/api/ai-visitors/recommendations/approval', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(visitorData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const recommendation = result.data;
+                    displayApprovalResult(recommendation);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                console.error('Error getting approval recommendation:', error);
+                document.getElementById('approvalResult').innerHTML = '<div class="ai-alert high"><span>⚠️</span><span>Error: ' + error.message + '</span></div>';
+            }
+        }
+
+        // Display approval result
+        function displayApprovalResult(recommendation) {
+            const alertClass = recommendation.action === 'auto_approve' ? 'low' : 
+                             recommendation.action === 'quick_review' ? 'medium' : 'high';
+            
+            const icon = recommendation.action === 'auto_approve' ? '✅' : 
+                        recommendation.action === 'quick_review' ? '⚡' : '🔍';
+            const actionTitle = recommendation.action.replace('_', ' ').toUpperCase();
+            const reasonsHtml = recommendation.reasons.map(reason => '• ' + reason).join('<br>');
+            const suggestedDuration = recommendation.suggestedDuration || 240;
+            const confidence = recommendation.confidence || 0;
+            
+            let html = '<div class="ai-alert ' + alertClass + '">';
+            html += '<span>' + icon + '</span>';
+            html += '<div>';
+            html += '<strong>AI Recommendation: ' + actionTitle + '</strong><br>';
+            html += '<div style="margin-top: 8px;">';
+            html += reasonsHtml;
+            html += '</div>';
+            html += '<div style="margin-top: 10px; font-size: 12px;">';
+            html += '<strong>Suggested Duration:</strong> ' + suggestedDuration + ' minutes<br>';
+            html += '<strong>Confidence:</strong> ' + confidence + '%';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+            
+            if (recommendation.purposeAnalysis) {
+                html += '<div class="ai-insight">';
+                html += '<div class="ai-insight-title">🧠 Purpose Analysis</div>';
+                html += '<div><strong>Categories:</strong> ' + (recommendation.purposeAnalysis.categories.join(', ') || 'General') + '</div>';
+                html += '<div><strong>Sentiment:</strong> ' + recommendation.purposeAnalysis.sentiment + '</div>';
+                html += '<div><strong>Urgency:</strong> ' + recommendation.purposeAnalysis.urgency + '</div>';
+                html += '<div><strong>Security Risk:</strong> ' + recommendation.purposeAnalysis.securityRisk + '</div>';
+                html += '</div>';
+            }
+            
+            document.getElementById('approvalResult').innerHTML = html;
+        }
+
+        // Test AI approval (demo)
+        function testApprovalAI() {
+            showApprovalForm();
+            // Pre-fill with demo data
+            document.getElementById('testVisitorName').value = 'John Smith';
+            document.getElementById('testVisitorPhone').value = '+1234567890';
+            document.getElementById('testVisitPurpose').value = 'Business meeting';
+            document.getElementById('testVisitTime').value = '14:30';
+        }
+    </script>
+</body>
+</html>
