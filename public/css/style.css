@@ -1,4 +1,4 @@
-* {
+ chan* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -42,19 +42,6 @@ body {
 .logo p {
     color: #666;
     font-size: 0.9rem;
-}
-
-.version-badge {
-    display: inline-block;
-    background: linear-gradient(45deg, #667eea, #764ba2);
-    color: white;
-    padding: 4px 12px;
-    border-radius: 15px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    margin-top: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .status-indicator {
