@@ -84,13 +84,15 @@ insertResident.run('Charlie Brown', 'C-301', 'charlie.brown@email.com', '555-030
 
 console.log('Sample residents created');
 
-// Insert invoices
+// Get actual resident IDs
+const residentCount = db.prepare('SELECT COUNT(*) as count FROM residents').get();
+console.log(`Found ${residentCount.count} residents`);
+
+// Insert invoices for existing residents only
 const insertInvoice = db.prepare('INSERT OR IGNORE INTO invoices (resident_id, amount, due_date, description, status) VALUES (?, ?, ?, ?, ?)');
-insertInvoice.run(1, 500.00, '2025-01-15', 'Monthly Maintenance Fee - January 2025', 'pending');
-insertInvoice.run(2, 500.00, '2025-01-15', 'Monthly Maintenance Fee - January 2025', 'paid');
-insertInvoice.run(3, 500.00, '2025-01-15', 'Monthly Maintenance Fee - January 2025', 'pending');
-insertInvoice.run(4, 500.00, '2025-01-15', 'Monthly Maintenance Fee - January 2025', 'paid');
-insertInvoice.run(5, 500.00, '2025-01-15', 'Monthly Maintenance Fee - January 2025', 'pending');
+for (let i = 1; i <= residentCount.count; i++) {
+    insertInvoice.run(i, 500.00, '2025-01-15', 'Monthly Maintenance Fee - January 2025', i % 2 === 0 ? 'paid' : 'pending');
+}
 
 console.log('Sample invoices created');
 
